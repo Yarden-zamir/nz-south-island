@@ -9,6 +9,7 @@
 </style>
 </head>
 <body class="mapmode">
+<h1 class="sr">האי הדרומי: טרקים וריצות</h1>
 <nav class="tabs" aria-label="מסכים">
 <span class="brand">{{mountain-snow}}האי הדרומי</span>
 <a href="#" data-view="map" aria-current="page">{{map}}<span>מפה</span></a>
@@ -21,7 +22,6 @@
 <main>
 <section class="view" id="v-map" aria-label="מפה">
 <div class="mapwrap">
-<div id="map" role="application" aria-label="מפת השבילים"></div>
 <div class="msearch"><div class="sinput">{{search}}<input id="q" type="search" enterkeyhint="search" placeholder="חיפוש שביל, חניון, מקום או אזור" autocomplete="off" aria-label="חיפוש שביל, חניון, מקום או אזור"><button class="qx" id="qx" hidden aria-label="ניקוי החיפוש">{{x}}</button></div><div class="qres" id="qres" hidden role="listbox" aria-label="תוצאות חיפוש"></div></div>
 <div class="mapnote" id="mapnote" hidden role="status"></div>
 <div class="mbtns"><button class="fab" id="locate" aria-label="איפה אני" title="איפה אני">{{locate-fixed}}</button><button class="fab" id="layersbtn" aria-label="שכבות ומקרא" title="שכבות ומקרא" aria-expanded="false" aria-controls="layers">{{layers}}</button><button class="fab" id="offbtn" hidden aria-label="מפות שמורות לאופליין" title="מפות שמורות לאופליין">{{hard-drive-download}}<span class="dot" id="offdot" hidden></span></button></div>
@@ -66,9 +66,10 @@
 <div class="k">הורדה</div>
 <button class="btn" data-gpxall>{{download}}GPX של כל השבילים והחניונים</button>
 </div>
+<div id="map" role="application" aria-label="מפת השבילים"></div>
 </div>
 <aside class="sheet" id="sheet" data-state="peek" aria-label="פרטים">
-<button class="grab" id="grab" aria-label="הגדלה או הקטנה של הפרטים"><i></i></button>
+<button class="grab" id="grab" aria-label="הגדלה או הקטנה של הפרטים" aria-expanded="false" aria-controls="panel"><i></i></button>
 <div id="panel"></div>
 </aside>
 </section>
@@ -146,7 +147,7 @@
 <li><b>סוגי בקתות:</b> יש בקתות שמזמינים מראש באתר DOC, ויש בקתות "מי שבא ראשון". המנוי (Backcountry Hut Pass) תקף רק בבקתות מהסוג השני.</li>
 <li><b>מקום פנוי:</b> המנוי לא שומר לכם מיטה. אם הבקתה מלאה, ישנים על הרצפה או באוהל לידה.</li>
 <li><b>מחיר:</b> מנוי שנתי עולה NZ$140, מנובמבר 2026. לא מצאנו אם יש מחיר שונה לתיירים.</li>
-<li><b>בלי מנוי:</b> קונים כרטיס אונליין לכל לילה, NZ$15 לאדם. שומרים צילום מסך של האישור, כי אין קליטה בשטח. אם הבקתה מלאה, אפשר להשתמש באותו כרטיס בבקתה אחרת מהסוג הזה.</li>
+<li><b>בלי מנוי:</b> קונים כרטיס אונליין לכל לילה: NZ$15 לאדם בבקתה רגילה, NZ$25 בבקתה עם שירותים. שומרים צילום מסך של האישור, כי אין קליטה בשטח. אם הבקתה מלאה, אפשר להשתמש באותו כרטיס בבקתה אחרת מהסוג הזה.</li>
 <li><b>בחינם:</b> בקתות בסיסיות וביבקים.</li>
 <li><b>לא במנוי:</b> בקתות שדורשות הזמנה (Mueller, ‏Welcome Flat, ‏Angelus), בקתות Great Walks ו-Old Ghost Road.</li>
 <li><b>🟢 משתלם?</b> המנוי מחזיר את עצמו אחרי בערך 10 לילות לאדם. אם רוב הלילות שלכם בוואן, קנו כרטיסים לכל לילה.</li>

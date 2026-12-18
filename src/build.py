@@ -25,11 +25,44 @@ def load(name):
     return json.loads((DATA / name).read_text())
 
 
+# A loop whose DOC line starts deep in the backcountry: start it at its car park (OSM: Kepler Track Car Park), and walk
+# it the usual way, up to Luxmore Hut first.
+LOOP_START = {709094: ((-45.4427, 167.6901), True)}
+
+
+def hav(a, b):
+    import math
+    r = math.pi / 180
+    h = math.sin((b[0] - a[0]) * r / 2) ** 2 + math.cos(a[0] * r) * math.cos(b[0] * r) * math.sin((b[1] - a[1]) * r / 2) ** 2
+    return 12742 * math.asin(math.sqrt(h))
+
+
+def start_loop_at(t, at, reverse=False):
+    """Rotate a loop's main line and its height profile so that both begin at the point nearest `at`."""
+    line = t["lines"][0]
+    if hav(line[-1], t["start"]) < hav(line[0], t["start"]):
+        line = line[::-1]
+    k = min(range(len(line)), key=lambda i: hav(line[i], at))
+    cum = [0.0]
+    for a, b in zip(line, line[1:]):
+        cum.append(cum[-1] + hav(a, b))
+    shift = round(cum[k] / cum[-1] * (len(t["profile"]) - 1))
+    t["lines"][0] = line[k:] + line[1:k + 1]
+    t["profile"] = t["profile"][shift:] + t["profile"][1:shift + 1]
+    if reverse:
+        t["lines"][0] = t["lines"][0][::-1]
+        t["profile"] = t["profile"][::-1]
+    t["start"] = t["end"] = [round(line[k][0], 5), round(line[k][1], 5)]
+    t["loop"] = True
+
+
 def data_json():
     tracks, content = load("tracks.json"), load("content.json")
     tracks = [t for t in tracks if str(t["id"]) in content["meta"]]  # tracks without curated notes are left out on purpose
     for t in tracks:
         t["intro"] = (t["intro"] or "").strip()
+        if t["id"] in LOOP_START:
+            start_loop_at(t, *LOOP_START[t["id"]])
     data = dict(tracks=tracks, camps=load("camps.json"), routes=load("routes.json"), base=load("basemap.json"), C=content)
     return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 

@@ -1,9 +1,9 @@
 /* Offline: the page and its files come from the precache. Map tiles come from the 'tiles' cache, which the page
    fills from the map packs; a tile used online is kept there too. A tile missing offline is cut from a saved
    tile of a lower zoom and enlarged. */
-var VERSION = 'nz-5a87722d07cd';
+var VERSION = 'nz-af7abf350d69';
 var PRECACHE = ["./", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "tiles/index.json", "extra.json", "vendor/leaflet.min.js", "vendor/leaflet.min.css", "vendor/images/layers.png", "vendor/images/layers-2x.png", "vendor/fonts/fonts.css", "vendor/fonts/assistant-hebrew.woff2", "vendor/fonts/assistant-latin-ext.woff2", "vendor/fonts/assistant-latin.woff2", "vendor/fonts/rubik-hebrew.woff2", "vendor/fonts/rubik-latin-ext.woff2", "vendor/fonts/rubik-latin.woff2"];
-var KEEP = ['tiles', 'tiles-meta', 'aerial'];
+var KEEP = ['tiles', 'tiles-meta'];
 
 self.addEventListener('install', function (e) {
   /* cache: 'reload' skips the HTTP cache, so a new version never stores a stale file */
@@ -34,7 +34,8 @@ function enlarged(cache, layer, z, x, y) {
         g.imageSmoothingQuality = 'high';
         g.drawImage(bmp, (x - (px << d)) * s, (y - (py << d)) * s, s, s, 0, 0, 256, 256);
         return cv.convertToBlob({ type: 'image/png' });
-      }).then(function (blob) { return new Response(blob, { headers: { 'content-type': 'image/png' } }); });
+      }).then(function (blob) { return new Response(blob, { headers: { 'content-type': 'image/png' } }); })
+        .catch(function () { d++; return next(); });
     });
   }
   return next();
@@ -43,13 +44,13 @@ function enlarged(cache, layer, z, x, y) {
 function tile(req) {
   var m = /\/v1\/tiles\/([\w-]+)\/WebMercatorQuad\/(\d+)\/(\d+)\/(\d+)\.webp$/.exec(new URL(req.url).pathname);
   var layer = m ? m[1] : 'other';
-  var name = layer === 'topo-raster' ? 'tiles' : 'aerial';
+  var name = 'tiles';
   var key = bare(req.url);
   return caches.open(name).then(function (c) {
     return c.match(key).then(function (hit) {
       if (hit) return hit;
       return fetch(req.url, { mode: 'cors', credentials: 'omit' }).then(function (res) {
-        if (res.ok && name === 'tiles') c.put(key, res.clone());
+        if (res.ok && layer === 'topo-raster') c.put(key, res.clone());
         if (res.ok || !m) return res;
         throw new Error('HTTP ' + res.status);
       }).catch(function () {

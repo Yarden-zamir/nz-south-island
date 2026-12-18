@@ -140,17 +140,24 @@ def osm(doc_camps):
     for e in d["elements"]:
         t = e.get("tags", {})
         lat, lng = (e["lat"], e["lon"]) if "lat" in e else (e["center"]["lat"], e["center"]["lon"])
-        kind = next(k for k, sel in KINDS.items() if all(t.get(x.split('"')[1]) == x.split('"')[3] for x in [sel]))
-        if t.get("access") in ("private", "no", "customers") and kind != "fuel":
-            continue
-        if kind == "park":
-            op = (t.get("operator") or "") + " " + (t.get("name") or "")
-            if "department of conservation" in op.lower() or "doc " in op.lower() or any(hav((lat, lng), (c["lat"], c["lng"])) < 0.3 for c in doc_camps):
-                continue  # DOC's own campsites are already on the map
-        keep = ["name", "fee", "opening_hours"] if kind in ("toilet", "water", "dump") else ["name", "brand", "opening_hours"] if kind in ("fuel", "food") else KEEP
-        tags = {k: t[k] for k in keep if k in t and k not in ("access", "phone", "description")}
-        out.append(dict(k=kind, lat=round(lat, 5), lng=round(lng, 5), **tags))
+        for kind in [k for k, sel in KINDS.items() if t.get(sel.split('"')[1]) == sel.split('"')[3]]:
+            item = one(kind, t, lat, lng, doc_camps)
+            if item:
+                out.append(item)
     return out
+
+
+def one(kind, t, lat, lng, doc_camps):
+    """One map item for one kind of an OSM element; None when it is private or a DOC campsite."""
+    if t.get("access") in ("private", "no", "customers") and kind != "fuel":
+        return None
+    if kind == "park":
+        op = ((t.get("operator") or "") + " " + (t.get("name") or "")).lower()
+        if "department of conservation" in op or "doc " in op or "conservation campsite" in op or any(hav((lat, lng), (c["lat"], c["lng"])) < 0.3 for c in doc_camps):
+            return None  # DOC's own campsites are already on the map
+    keep = ["name", "fee", "opening_hours"] if kind in ("toilet", "water", "dump") else ["name", "brand", "opening_hours"] if kind in ("fuel", "food") else KEEP
+    tags = {k: t[k] for k in keep if k in t and k not in ("access", "phone", "description")}
+    return dict(k=kind, lat=round(lat, 5), lng=round(lng, 5), **tags)
 
 
 def main():

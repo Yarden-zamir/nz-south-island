@@ -55,8 +55,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .btn .ic{width:18px;height:18px;vertical-align:0}
 .btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .btn.pri:hover{background:var(--brand-2)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{background:#2c8a6f;border-color:#2c8a6f;color:#fff}}
-:root[data-theme=dark] .btn.pri{background:#2c8a6f;border-color:#2c8a6f;color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{background:#22735c;border-color:#22735c;color:#fff}}
+:root[data-theme=dark] .btn.pri{background:#22735c;border-color:#22735c;color:#fff}
 .btn.acc{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.sm{min-height:34px;padding:0 12px;font-size:13px;border-radius:var(--r-sm);gap:6px}
 .btn.sm .ic{width:15px;height:15px}
@@ -67,8 +67,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .chip .ic{width:16px;height:16px;vertical-align:0}
 .chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .chip[aria-pressed=true]::before{content:'';width:14px;height:14px;background:currentColor;-webkit-mask:var(--check) center/contain no-repeat;mask:var(--check) center/contain no-repeat}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:#2c8a6f;border-color:#2c8a6f;color:#fff}}
-:root[data-theme=dark] .chip[aria-pressed=true]{background:#2c8a6f;border-color:#2c8a6f;color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:#22735c;border-color:#22735c;color:#fff}}
+:root[data-theme=dark] .chip[aria-pressed=true]{background:#22735c;border-color:#22735c;color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .tag{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--card);border:1px solid var(--line);white-space:nowrap}
@@ -145,6 +145,8 @@ path.leaflet-interactive:focus{outline:none}
 .legend .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .legend i{display:inline-block;width:22px;height:4px;border-radius:2px}
 .legend .dotc{width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgb(0 0 0/.3)}
+.mapnote.hint{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+body.offline .mapnote{top:calc(var(--safe-t) + 112px)}
 .mapnote{position:absolute;top:calc(var(--safe-t) + 70px);inset-inline-start:12px;z-index:1000;display:flex;align-items:center;gap:8px;background:#b8321a;color:#fff;font-weight:700;font-size:14px;padding:8px 14px;border-radius:var(--r);box-shadow:var(--sh-1);max-width:calc(100% - 90px)}
 
 /* markers */
@@ -179,7 +181,8 @@ path.leaflet-interactive:focus{outline:none}
 .ph.stuck{border-bottom-color:var(--line)}
 .ph>div{flex:1}
 .ph .sub{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.ph h3{font-size:22px;line-height:1.2;text-align:start;unicode-bidi:plaintext;margin-top:2px;display:flex;align-items:center;gap:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ph h3{font-size:22px;line-height:1.2;text-align:start;margin-top:2px;display:flex;align-items:center;gap:8px}
 .ph h3 .ic{width:22px;height:22px}
 .ph h3 .mk{flex:none}
 .ph .btn.icon{flex:none;background:var(--card);border-color:transparent}
@@ -230,7 +233,8 @@ details[open] summary .ic{transform:rotate(-90deg)}
 .stale .ic{width:18px;height:18px}
 /* weather */
 .wxs{overflow-x:auto;margin:6px -4px;padding:2px 4px 6px;scrollbar-width:thin}
-.wx{display:grid;grid-template-columns:repeat(7,minmax(60px,1fr));gap:6px;min-width:min-content}
+.wx{display:grid;grid-template-columns:repeat(7,minmax(52px,1fr));gap:5px;min-width:min-content}
+.wxs{-webkit-mask:linear-gradient(to left,#000 calc(100% - 18px),transparent);mask:linear-gradient(to left,#000 calc(100% - 18px),transparent)}
 .wx>div{background:var(--card);border-radius:var(--r);padding:8px 4px;text-align:center;font-size:13px;line-height:1.3;display:flex;flex-direction:column;align-items:center;gap:3px}
 .wx .d{font-weight:700;font-size:12px;color:var(--mut)}
 .wx .wi{width:28px;height:28px;color:var(--ink);vertical-align:0}
@@ -239,7 +243,8 @@ details[open] summary .ic{transform:rotate(-90deg)}
 .wx .hi,.wx .m{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
 .wx .m .ic,.wx .hi .ic{width:13px;height:13px;vertical-align:0}
 .wx .m.wet{color:var(--link);font-weight:800}
-.wx .warn{box-shadow:inset 0 0 0 2px var(--bad)}
+.wx .warn{box-shadow:inset 0 0 0 2px var(--bad);position:relative}
+.wx .warn::after{content:'!';position:absolute;top:3px;inset-inline-start:5px;font:800 11px Rubik,sans-serif;color:var(--bad)}
 .wxkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut)}
 .wxkey span{display:inline-flex;align-items:center;gap:4px}.wxkey .ic{width:14px;height:14px}
 .warns{display:grid;gap:6px;font-size:14px;margin:8px 0}
@@ -309,6 +314,7 @@ dialog::backdrop{background:rgb(0 0 0/.55);backdrop-filter:blur(2px)}
 .dlg h2{font-size:22px;margin:0;padding-inline-end:48px}
 .dlg .x{position:absolute;inset-inline-end:14px;top:14px}
 .dlg .row{display:flex;flex-wrap:wrap;gap:8px}
+.dlg .row #dlall{flex:1 1 100%}.dlg .row #dlsel,.dlg .row #dldel{flex:1 1 0}
 .packs{display:grid;gap:6px;max-height:40vh;overflow:auto;padding:2px}
 .pack{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px;padding:6px 12px;border-radius:var(--r-sm);background:var(--card);font-size:14px;cursor:pointer}
 .pack input{width:18px;height:18px;accent-color:var(--brand-2);margin:0}
@@ -338,6 +344,7 @@ progress{width:100%;height:10px;accent-color:var(--brand-2)}
   .ph{padding:6px 16px 10px;margin:0 -16px}
   .ph h3{font-size:20px}
   .leaflet-bottom{bottom:calc(var(--peek) - 4px)}
+  .layers{max-height:calc(100% - var(--peek) - var(--safe-t) - 24px)}
   .leaflet-control-attribution{font-size:10px}
   .toast{bottom:calc(var(--tabh) + var(--safe-b) + 12px)}
   .filters{grid-template-columns:1fr 1fr}
