@@ -1,0 +1,150 @@
+{
+ "source": "LINZ Topo50 / Topo250 (CC BY 4.0)",
+ "url": "https://basemaps.linz.govt.nz/v1/tiles/topo-raster/WebMercatorQuad/{z}/{x}/{y}.webp",
+ "packs": [
+  {
+   "file": "base-1.pack",
+   "bytes": 25201380,
+   "tiles": 1351,
+   "sha256": "2fcc6827af09b934bc5fe876edb138e104c8c33d2a616566fc84f1817ab5b9bf",
+   "id": "base-1",
+   "region": "base",
+   "label": "base"
+  },
+  {
+   "file": "base-2.pack",
+   "bytes": 10604182,
+   "tiles": 522,
+   "sha256": "23f19ab78c94ec114ff480002b93442c2531c25b73c4b7a24997816dbccc88a7",
+   "id": "base-2",
+   "region": "base",
+   "label": "base"
+  },
+  {
+   "file": "chch.pack",
+   "bytes": 1113136,
+   "tiles": 50,
+   "sha256": "c084358138652e87c73a15a14c4884cbe9edb3130e854b33b2a6e88f278d9042",
+   "id": "chch",
+   "region": "chch",
+   "label": "Christchurch · Banks Peninsula"
+  },
+  {
+   "file": "kaik.pack",
+   "bytes": 1608837,
+   "tiles": 62,
+   "sha256": "c175e87cc412b3850c832e6395859f2922a8cd07c522692c94a75d4ff5767588",
+   "id": "kaik",
+   "region": "kaik",
+   "label": "Kaikōura"
+  },
+  {
+   "file": "nelson.pack",
+   "bytes": 6378390,
+   "tiles": 306,
+   "sha256": "1d63f0cc7e93ac5a2efb2576cf1eb12466e007a3bd57d61ccd417804072a9b57",
+   "id": "nelson",
+   "region": "nelson",
+   "label": "Nelson Lakes"
+  },
+  {
+   "file": "abel.pack",
+   "bytes": 5438138,
+   "tiles": 306,
+   "sha256": "c33718caecf3d141f6436f53c6924a487185cdc71d74c1a5834fce6e4c4fa9c0",
+   "id": "abel",
+   "region": "abel",
+   "label": "Abel Tasman · Golden Bay"
+  },
+  {
+   "file": "buller.pack",
+   "bytes": 9421024,
+   "tiles": 453,
+   "sha256": "311f9dafbe74817fd16a5a6a3df58ba861de373e22b16e318a079077e2004107",
+   "id": "buller",
+   "region": "buller",
+   "label": "Old Ghost Road · Punakaiki"
+  },
+  {
+   "file": "ap.pack",
+   "bytes": 11919787,
+   "tiles": 511,
+   "sha256": "af3828c4a5b71693aa8d6f8b1af0ef312fc6210e9673a62c36c7eac926edacc1",
+   "id": "ap",
+   "region": "ap",
+   "label": "Arthur's Pass"
+  },
+  {
+   "file": "glac.pack",
+   "bytes": 8272756,
+   "tiles": 387,
+   "sha256": "06b6a7b300fda009e267da75a000c739b3e3896c8a11d6cd5254261bb801b6f4",
+   "id": "glac",
+   "region": "glac",
+   "label": "Franz Josef · Fox"
+  },
+  {
+   "file": "haast.pack",
+   "bytes": 1619702,
+   "tiles": 66,
+   "sha256": "f117cea4226bf2ebd1b201b88276145c9fc8078e5343b6fccf7c9ba80dfef094",
+   "id": "haast",
+   "region": "haast",
+   "label": "Haast Pass"
+  },
+  {
+   "file": "wan.pack",
+   "bytes": 23673535,
+   "tiles": 1017,
+   "sha256": "0e950c743d850bb2d81dd2c3ba8248917da7cd87492974898aae8c5bbf9e1ed1",
+   "id": "wan",
+   "region": "wan",
+   "label": "Wānaka · Mount Aspiring"
+  },
+  {
+   "file": "qt.pack",
+   "bytes": 15421831,
+   "tiles": 703,
+   "sha256": "3734228945ae734592bdd240540e79c5c8a70201fa0694e3f960f97d19334b43",
+   "id": "qt",
+   "region": "qt",
+   "label": "Queenstown · Glenorchy"
+  },
+  {
+   "file": "fiord.pack",
+   "bytes": 10459277,
+   "tiles": 536,
+   "sha256": "0a8f2da98940bf67853d8231f485899ae41de7597a6c5f058f3502795b2899ee",
+   "id": "fiord",
+   "region": "fiord",
+   "label": "Te Anau · Fiordland"
+  },
+  {
+   "file": "south.pack",
+   "bytes": 1982577,
+   "tiles": 113,
+   "sha256": "21c7537a892124e0d3516a51cbbf2bd0933adb8a78837a77f5960ec1d1b537af",
+   "id": "south",
+   "region": "south",
+   "label": "Southern Fiordland · Borland · Hauroko"
+  },
+  {
+   "file": "cook.pack",
+   "bytes": 4562792,
+   "tiles": 216,
+   "sha256": "ca8f11af4aec9ada7222ca2bd22b62cc07f0d9f93ac0a402d85422c79900032e",
+   "id": "cook",
+   "region": "cook",
+   "label": "Aoraki / Mount Cook · Tekapo"
+  },
+  {
+   "file": "foot.pack",
+   "bytes": 2108435,
+   "tiles": 95,
+   "sha256": "d71762d64dc32cf15129be9210533c4d0eb86b1cfa5cdc8206399c603132e798",
+   "id": "foot",
+   "region": "foot",
+   "label": "Canterbury foothills · Mount Somers"
+  }
+ ]
+}
