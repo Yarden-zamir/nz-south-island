@@ -17,7 +17,7 @@ navigation-2 share-2 external-link copy refresh-cw x search tent star gem carava
 cloud-fog cloud-drizzle cloud-rain cloud-snow cloud-lightning droplets wind mountain snowflake triangle-alert
 circle-alert circle-check circle check arrow-left lightbulb book-open backpack house flag telescope sparkles flashlight
 plane-landing binoculars fish bird bath sailboat ship waves zap eye compass landmark trash-2 map-pin route wifi-off
-chevron-left ban toilet shower-head washing-machine fuel shopping-cart glass-water arrow-down-to-line tent-tree bed-double""".split()
+chevron-left ban toilet shower-head washing-machine fuel shopping-cart glass-water arrow-down-to-line tent-tree bed-double flame""".split()
 
 out = pathlib.Path(__file__).resolve().parent.parent / "src" / "icons"
 out.mkdir(exist_ok=True)

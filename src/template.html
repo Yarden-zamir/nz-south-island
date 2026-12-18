@@ -22,7 +22,7 @@
 <main>
 <section class="view" id="v-map" aria-label="מפה">
 <div class="mapwrap">
-<div class="msearch"><div class="sinput">{{search}}<input id="q" type="search" enterkeyhint="search" placeholder="חיפוש שביל, חניון, מקום או אזור" autocomplete="off" aria-label="חיפוש שביל, חניון, מקום או אזור"><button class="qx" id="qx" hidden aria-label="ניקוי החיפוש">{{x}}</button></div><div class="qres" id="qres" hidden role="listbox" aria-label="תוצאות חיפוש"></div></div>
+<div class="msearch"><div class="sinput">{{search}}<input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="qres" aria-autocomplete="list" enterkeyhint="search" placeholder="חיפוש שביל, חניון, מקום או אזור" autocomplete="off" aria-label="חיפוש שביל, חניון, מקום או אזור"><button class="qx" id="qx" hidden aria-label="ניקוי החיפוש">{{x}}</button></div><div class="qres" id="qres" hidden role="listbox" aria-label="תוצאות חיפוש"></div></div>
 <div class="mapnote" id="mapnote" hidden role="status"></div>
 <div class="mbtns"><button class="fab" id="locate" aria-label="איפה אני" title="איפה אני">{{locate-fixed}}</button><button class="fab" id="layersbtn" aria-label="שכבות ומקרא" title="שכבות ומקרא" aria-expanded="false" aria-controls="layers">{{layers}}</button><button class="fab" id="offbtn" hidden aria-label="מפות שמורות לאופליין" title="מפות שמורות לאופליין">{{hard-drive-download}}<span class="dot" id="offdot" hidden></span></button></div>
 <div class="layers" id="layers" hidden role="dialog" aria-label="שכבות ומקרא">
@@ -138,7 +138,7 @@
 <tr><td class="nm">⚪ <a href="#" data-mt="709154">Harman Pass</a></td><td>Arthur's Pass</td><td>~44</td><td>~1,100+</td><td>3</td><td>חציה אלפינית ברמת Expert. 🔴 צריך ניסיון אלפיני.</td></tr>
 <tr><td class="nm">⚪ <a href="#" data-mt="709190">Edwards–Hawdon</a></td><td>Arthur's Pass</td><td>30</td><td>960</td><td>2</td><td>לולאה עם קטע בתוך ערוץ נחל.</td></tr>
 <tr><td class="nm">⚪ <a href="#" data-mt="709232">Cass–Lagoon Saddle</a></td><td>Arthur's Pass</td><td>32</td><td>1,280</td><td>2</td><td>שתי בקתות קטנות. קל יחסית.</td></tr>
-<tr><td class="nm">⚪ <a href="#" data-mt="709195">Dusky Track</a></td><td>Fiordland</td><td>~84</td><td>—</td><td>6–8</td><td>הטרק הכי קשה וטבעי בניו זילנד: בוץ, נהרות וגשרי כבל. צריך טיסה או שיט לנקודת ההתחלה. מתאים רק אם תישארו יותר זמן.</td></tr>
+<tr><td class="nm">⚪ <a href="#" data-mt="709195">Dusky Track</a></td><td>Fiordland</td><td>~84</td><td>~2,150+</td><td>6–8</td><td>הטרק הכי קשה וטבעי בניו זילנד: בוץ, נהרות וגשרי כבל. צריך טיסה או שיט לנקודת ההתחלה. מתאים רק אם תישארו יותר זמן.</td></tr>
 <tr><td class="nm">⚪ Heaphy</td><td>Golden Bay</td><td>78</td><td>—</td><td>1–2</td><td>Great Walk. רצים אותו ביום אחד או בשני ימים. לוגיסטיקת ההגעה מסובכת. הוא לא מופיע בנתוני ה-DOC של המפה.</td></tr>
 </tbody></table></div>
 <div class="verdict">🟠 אם יש לכם 4 שבועות בלבד, בחרו שניים או שלושה טרקים: Rees-Dart + Cascade, ‏Gillespie ו-Travers-Sabine. השאר כריצות של יום.</div>
