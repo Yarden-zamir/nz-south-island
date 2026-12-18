@@ -5,10 +5,8 @@
 <meta name="claude:search" content="Interactive trip planner for a six-week trail running and tramping trip in New Zealand's South Island. A topographic map shows the road route, DOC walking tracks with start and end points, elevation profiles, DOC campsites and attractions; click a track or region to see its details. Below the map are a day plan, a sortable track table, a campervan buy-or-rent comparison and practical tips, in Hebrew.">
 <!--HEAD-->
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0b1714);--ink:light-dark(#10201c,#e6efe9);--mut:light-dark(#4b5e57,#9fb3aa);
---deep:light-dark(#0e3b32,#0e3b32);--deep-ink:#eaf4ef;--tus:light-dark(#c9a227,#d8b23a);--ice:light-dark(#0f8fc4,#4cc3f0);--red:light-dark(#c63b22,#ff7a5c);
---card:light-dark(#f3f7f5,#12231e);--line:light-dark(#d5e0db,#24413a);--sea:light-dark(#cfe6ef,#0d2530);--land:light-dark(#eef1e6,#1a2a22);--lake:light-dark(#9ed2e8,#1d4f66)}
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#10201c;--mut:#4b5e57;--deep:#0e3b32;--deep-ink:#eaf4ef;--tus:#c9a227;--ice:#0b6f99;--red:#c63b22;--card:#f1f5f3;--line:#d5e0db;--sea:#cfe6ef;--shadow:0 2px 10px #0003;--peek:150px;--tabh:58px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1714;--ink:#e6efe9;--mut:#a7bab1;--tus:#d8b23a;--ice:#5cc8f2;--red:#ff7a5c;--card:#13251f;--line:#26443c;--sea:#0d2530;--shadow:0 2px 12px #0008}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,system-ui,sans-serif;overflow-x:clip}
@@ -16,32 +14,24 @@ h1,h2,h3{font-family:Rubik,Assistant,sans-serif;line-height:1.1;margin:0}
 h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:12px}
 a{color:var(--ice)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-header{background:var(--deep);color:var(--deep-ink);padding:22px 0 18px}
-header h1{font-size:clamp(30px,5vw,48px);font-weight:800}
-header p{margin:6px 0 0;max-width:70ch;opacity:.9}
-.figs{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:14px}
-.figs b{display:block;font:800 28px/1 Rubik,sans-serif;color:var(--tus)}
-.figs span{font-size:14px;opacity:.85}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0}
 .bar .lbl{font-weight:700;color:var(--mut);font-size:14px;margin-inline-end:4px}
 .chip{font:600 15px Assistant,sans-serif;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--deep);color:var(--deep-ink);border-color:var(--deep)}
+.chip[aria-pressed=true]::before{content:'✓ '}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:#2c8a6f;border-color:#5cc3a0;color:#fff}}
+:root[data-theme=dark] .chip[aria-pressed=true]{background:#2c8a6f;border-color:#5cc3a0;color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+@media(pointer:coarse){.chip,.btn{min-height:44px}.btn.sm{min-height:38px}.leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important}}
 .chip:focus-visible,button:focus-visible,a:focus-visible,tr:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
-.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px}
-@media(max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
-#map{height:560px;border-radius:10px;background:var(--sea);direction:ltr}
-#panel{background:var(--card);border-radius:10px;padding:16px;max-height:560px;overflow:auto}
-@media(max-width:900px){#panel{max-height:none}}
-#panel h3{font-size:22px;direction:ltr;text-align:right;unicode-bidi:plaintext}
 .sub{color:var(--mut);font-size:14px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.tag{font-size:13px;font-weight:700;padding:2px 9px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
-.tag.x1{background:var(--tus);color:#1d1500;border-color:var(--tus)}.tag.x2{background:var(--red);color:#fff;border-color:var(--red)}
+.tag{font-size:13px;font-weight:700;padding:2px 9px;border-radius:6px;background:var(--card);border:1px solid var(--line)}
+.tag.x1{background:var(--tus);color:#1d1500;border-color:var(--tus)}.tag.x2{background:#b8321a;color:#fff;border-color:#b8321a}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
-.stats div{background:var(--bg);border-radius:8px;padding:8px}
+.stats div{background:var(--card);border-radius:8px;padding:8px}
 .stats b{display:block;font:800 20px Rubik,sans-serif}
-.stats span{font-size:12px;color:var(--mut)}
-.prof{width:100%;height:90px;display:block;margin:6px 0}
+.stats span{font-size:13px;color:var(--mut)}
 .en{direction:ltr;text-align:left;font-size:14px;color:var(--mut);border-inline-start:3px solid var(--line);padding-inline-start:10px;margin:10px 0}
 .pts{display:grid;gap:6px;margin:10px 0}
 .pt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
@@ -49,20 +39,19 @@ header p{margin:6px 0 0;max-width:70ch;opacity:.9}
 .pt code{direction:ltr;font-size:13px}
 .btn{font:600 14px Assistant,sans-serif;min-height:36px;padding:4px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .list{display:grid;gap:4px;margin:6px 0 12px}
-.list button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:var(--bg);font-size:15px}
+.list button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:var(--card);font-size:15px}
 .list button:hover,.list button:focus-visible{outline:2px solid var(--ice)}
 .list small{color:var(--mut)}
 .k{font-weight:700;font-size:14px;color:var(--mut);margin:14px 0 4px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);padding:8px 0}
-.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-inline-end:6px}
-section{padding:34px 0 10px}
+.legend i{outline:1px solid #fff8;display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-inline-end:6px}
 .plan{display:grid;gap:6px}
 .step{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;align-items:start;padding:10px;border-radius:10px;background:var(--card);cursor:pointer;border:0;text-align:start;font:inherit;color:inherit}
 .step:hover{outline:2px solid var(--ice)}
 .step .days{font:800 16px Rubik,sans-serif}
 .step .days small{display:block;font:600 13px Assistant,sans-serif;color:var(--mut)}
 .step.north{border-inline-start:6px solid var(--tus)}.step.core{border-inline-start:6px solid var(--deep)}
-:root:not([data-theme=light]) .step.core{border-inline-start-color:#3fa58a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .step.core{border-inline-start-color:#3fa58a}}:root[data-theme=dark] .step.core{border-inline-start-color:#3fa58a}
 .step.off{opacity:.4}
 .step h3{font-size:18px}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -78,8 +67,8 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
 .verdict{background:var(--deep);color:var(--deep-ink);border-radius:10px;padding:16px;margin-bottom:14px}
 .verdict b{color:var(--tus)}
 .cmp{display:grid;gap:8px;margin:10px 0}
-.cmp .row{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
-.cmp .track{background:var(--bg);border-radius:6px;height:26px;position:relative}
+.cmp .row{display:grid;grid-template-columns:10em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.cmp .track{background:var(--card);border-radius:6px;height:26px;position:relative}
 .cmp .fill{position:absolute;inset-block:0;inset-inline-start:0;border-radius:6px;display:flex;align-items:center;padding-inline:8px;font-weight:700;font-size:13px;color:#fff;white-space:nowrap}
 .src{font-size:13px;color:var(--mut)}
 .src a{color:var(--mut)}
@@ -90,14 +79,11 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
 .tag.gemt{background:#7b4bd6;color:#fff;border-color:#7b4bd6}
 .tent{width:12px;height:12px;background:#7a5a2f;border:2px solid #fff;transform:rotate(45deg);box-shadow:0 1px 3px #0008}
 .lname{background:var(--bg);color:var(--ink);border:0;box-shadow:0 1px 4px #0005;font-weight:700}
-.tools{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 10px}
 .chip.act{background:var(--tus);color:#1d1500;border-color:var(--tus)}
 .chip[hidden]{display:none}
 .banner{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--deep);color:var(--deep-ink);border-radius:10px;padding:10px 14px;margin:8px 0}
 .banner[hidden]{display:none}
 .banner .btn{background:var(--tus);color:#1d1500;border-color:var(--tus)}
-.net{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
-.net.off{background:var(--red);color:#fff;border-color:var(--red)}
 dialog{border:0;border-radius:14px;padding:0;max-width:min(560px,calc(100vw - 32px));width:100%;background:var(--bg);color:var(--ink);box-shadow:0 10px 40px #0007}
 dialog::backdrop{background:#0008}
 .dlg{padding:18px;display:grid;gap:10px}
@@ -107,87 +93,240 @@ dialog::backdrop{background:#0008}
 .pack{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:var(--card);font-size:14px}
 .pack .ok{color:#1f9d55;font-weight:800}
 progress{width:100%;height:12px;accent-color:var(--ice)}
-.wx{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0;direction:ltr}
-.wx div{background:var(--bg);border-radius:8px;padding:6px 2px;text-align:center;font-size:12px;line-height:1.3}
-.wx b{display:block;font-size:18px}
-.wx .warn{outline:2px solid var(--red)}
 .warns{display:grid;gap:4px;font-size:14px;margin:6px 0}
 .me{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px #1a73e866,0 1px 4px #0008}
-.prog{background:var(--bg);border-radius:8px;padding:8px;margin:8px 0}
+.prog{background:var(--card);border-radius:8px;padding:8px;margin:8px 0}
 .prog .bar2{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px;direction:ltr}
 .prog .bar2 i{display:block;height:100%;background:var(--ice)}
-@media(display-mode:standalone){header{padding-top:max(22px,env(safe-area-inset-top))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:600}.stack td:empty{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---- app shell ---- */
+html{height:100%}
+body{min-height:100%;display:flex;flex-direction:column}
+body.mapmode{height:100dvh;overflow:hidden}
+header.top{position:sticky;top:0;z-index:1100;background:var(--deep);color:var(--deep-ink);padding-top:env(safe-area-inset-top)}
+.tb{display:flex;align-items:center;gap:8px;padding:6px 16px;max-width:1400px;margin:0 auto;min-height:48px}
+.tb h1{font-size:19px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{position:relative;font:700 15px Assistant,sans-serif;min-height:40px;min-width:40px;padding:4px 10px;border-radius:999px;border:1.5px solid #ffffff40;background:#ffffff14;color:inherit;cursor:pointer}
+.ib.act{background:var(--tus);color:#1d1500;border-color:var(--tus)}
+.ib[hidden],.net[hidden]{display:none}
+.ib .dot{position:absolute;top:4px;inset-inline-end:4px;width:9px;height:9px;border-radius:50%;background:var(--tus);box-shadow:0 0 0 2px var(--deep)}
+.net{font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;background:#b8321a;color:#fff}
+.tabs{display:flex;max-width:1400px;margin:0 auto;padding:0 8px}
+.tabs a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 4px 9px;color:inherit;text-decoration:none;font-weight:700;font-size:15px;border-bottom:3px solid transparent;opacity:.78}
+.tabs a[aria-current=page]{border-bottom-color:var(--tus);opacity:1}
+.tabs a:focus-visible{outline:3px solid var(--tus);outline-offset:-3px}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.view[hidden]{display:none!important}
+.view.page{padding:18px 0 40px}
+.view.page section{padding:26px 0 6px}
+.view.page section:first-child{padding-top:4px}
+.banner{margin:0;border-radius:0;justify-content:center;padding:8px 16px;font-size:14px}
+.banner .x2{background:none;border:0;color:inherit;font-size:20px;cursor:pointer;min-width:40px;min-height:40px}
+/* map view */
+#v-map{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 420px;position:relative}
+.mapwrap{position:relative;min-height:0;z-index:0}
+#map{position:absolute;inset:0;background:var(--sea);direction:ltr}
+.sheet{background:var(--bg);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;min-height:0;z-index:900}
+#panel{overflow:auto;padding:0 18px 24px;flex:1;overscroll-behavior:contain}
+.grab{display:none}
+.ph{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:flex-start;gap:10px;padding:14px 0 10px;margin-bottom:2px}
+.ph>div{flex:1}
+.ph h3{font-size:22px;line-height:1.15;text-align:start;unicode-bidi:plaintext}
+.ph .x{flex:none;width:40px;height:40px;justify-content:center;padding:0;font-size:16px}
+.msearch{position:absolute;top:10px;inset-inline-start:10px;width:min(420px,calc(100% - 76px));z-index:1000}
+.msearch input{width:100%;font:600 16px Assistant,sans-serif;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);box-shadow:var(--shadow)}
+.msearch input:focus{outline:3px solid var(--ice);outline-offset:0}
+.qres{margin-top:6px;background:var(--bg);border-radius:12px;box-shadow:var(--shadow);border:1px solid var(--line);max-height:min(60vh,420px);overflow:auto}
+.qres[hidden]{display:none}
+.qres button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;width:100%;padding:9px 12px;border-bottom:1px solid var(--line)}
+.qres button:hover,.qres button:focus-visible{background:var(--card)}
+.qres b{display:block;font-size:15px;text-align:start}
+.qres small{display:block;color:var(--mut);font-size:13px}
+.qi{font-size:20px;width:26px;text-align:center}
+.mbtns{position:absolute;top:10px;inset-inline-end:10px;display:grid;gap:8px;z-index:1000}
+.fab{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);box-shadow:var(--shadow);font-size:21px;cursor:pointer;display:grid;place-items:center}
+.fab:focus-visible{outline:3px solid var(--ice)}
+.fab.busy{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.layers{position:absolute;top:66px;inset-inline-end:64px;z-index:1001;background:var(--bg);color:var(--ink);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--line);padding:12px 14px;width:min(330px,calc(100% - 84px));max-height:calc(100% - 80px);overflow:auto}
+.layers[hidden]{display:none}
+.layers .k:first-child{margin-top:0}
+.layers .chips{display:flex;flex-wrap:wrap;gap:6px}
+.layers .chip{min-height:36px;font-size:14px;padding:4px 12px}
+.layers label{display:flex;gap:8px;align-items:center;min-height:34px;font-weight:600}
+.legend{display:grid;gap:4px;font-size:14px;padding:4px 0}
+.leaflet-container{font:14px Assistant,sans-serif}
+.leaflet-control-attribution{font-size:11px}
+.hitw{width:100%;height:100%;display:grid;place-items:center}
+.lowz .emo{font-size:13px}.lowz .gem{font-size:14px}.lowz .tent{transform:rotate(45deg) scale(.6)}
+path.leaflet-interactive:focus{outline:none}
+.mapnote{position:absolute;top:66px;inset-inline-start:10px;z-index:1000;background:#b8321a;color:#fff;font-weight:700;font-size:14px;padding:6px 12px;border-radius:10px;box-shadow:var(--shadow);max-width:calc(100% - 84px)}
+.mapnote[hidden]{display:none}
+.stale{background:#fff3cd;color:#5c4400;border-radius:8px;padding:6px 10px;font-weight:700;font-size:14px;margin:6px 0}
+.stats b.tm{font-size:15px;line-height:1.25}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.acts .btn{min-height:44px;font-size:15px;padding:6px 14px}
+.btn.pri{background:var(--deep);color:var(--deep-ink);border-color:var(--deep)}
+.btn.sm{min-height:34px;font-size:13px;padding:2px 10px}
+.btn.x{font-size:16px}
+.note{font-size:16px;margin:10px 0}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.quick .btn{min-height:42px;font-size:15px}
+details{margin:10px 0}
+summary{cursor:pointer;font-weight:700;color:var(--mut);min-height:36px;display:flex;align-items:center}
+.profw{margin:8px 0 6px;touch-action:none}
+.prof{width:100%;height:96px;display:block;cursor:crosshair;background:var(--card);border-radius:8px}
+.profl{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);margin-top:3px}
+.profl #profv{color:var(--ink);font-weight:700;text-align:center}
+.wxs{overflow-x:auto;margin:8px -2px}
+.wx{display:grid;grid-template-columns:repeat(7,minmax(58px,1fr));gap:4px;min-width:min-content}
+.wx div{background:var(--card);border-radius:8px;padding:6px 2px;text-align:center;font-size:13px;line-height:1.35;display:flex;flex-direction:column;align-items:center}
+.wx b{font-size:20px;line-height:1.2}
+.wx .t{font-weight:800;font-size:16px}.wx .t small{font-weight:600;color:var(--mut)}
+.wx .hi{font-size:11px;color:var(--mut)}
+.wx .wet{color:var(--ice);font-weight:800}
+.wx .warn{box-shadow:inset 0 0 0 2px var(--red)}
+.list button{min-height:44px;align-items:center}
+.list button span[dir=ltr]{text-align:start}
+.step{width:100%}
+.step h3{text-align:start}
+.step .more{display:block;color:var(--ice);font-weight:700;margin-top:4px}
+.step:disabled{cursor:default}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;background:var(--deep);color:var(--deep-ink);border-radius:12px;padding:14px 16px;margin:12px 0}
+.figs b{display:block;font:800 26px/1.1 Rubik,sans-serif;color:var(--tus)}
+.figs span{font-size:13px;opacity:.9}
+.seg{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.filters input,.filters select{font:600 15px Assistant,sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.offcard{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{content:' ▼'}
+@media(max-width:900px){
+  .tb h1{font-size:17px}
+  .tabs{position:fixed;bottom:0;left:0;right:0;z-index:1100;max-width:none;background:var(--deep);padding:0 0 env(safe-area-inset-bottom);box-shadow:0 -2px 12px #0005}
+  .tabs a{flex-direction:column;gap:0;font-size:12px;padding:6px 2px 7px;border-bottom:0;border-top:3px solid transparent;min-height:var(--tabh)}
+  .tabs a span{font-size:20px;line-height:1.2}
+  .tabs a[aria-current=page]{border-top-color:var(--tus)}
+  main{padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom))}
+  #v-map{display:block}
+  .mapwrap{position:absolute;inset:0}
+  .sheet{position:absolute;left:0;right:0;bottom:0;height:var(--peek);border:0;border-radius:18px 18px 0 0;box-shadow:0 -4px 22px #0006;transition:height .22s ease}
+  .sheet.drag{transition:none}
+  .sheet[data-state=half]{height:52%}
+  .sheet[data-state=full]{height:calc(100% - 62px)}
+  .grab{display:grid;place-items:center;width:100%;height:26px;border:0;background:none;cursor:grab;touch-action:none;flex:none}
+  .grab i{width:44px;height:5px;border-radius:3px;background:var(--line)}
+  #panel{padding:0 16px 20px}
+  .ph{padding-top:2px}
+  .ph h3{font-size:20px}
+  .leaflet-bottom{bottom:calc(var(--peek) - 6px)}
+  .msearch{width:calc(100% - 76px)}
+  .filters{grid-template-columns:1fr 1fr}
+  .filters input{grid-column:1/-1}
+  .step{grid-template-columns:4.6em minmax(0,1fr)}
+}
+.tcards{display:none}
+.tcard{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border-radius:10px;background:var(--card);width:100%}
+.tcard:focus-visible{outline:3px solid var(--ice)}
+.tcard b{font-size:16px;text-align:start}
+.tcard .tag{align-self:start}
+.tcard small{grid-column:1/-1;color:var(--mut);font-size:13px}
+.tcard .num{grid-column:1/-1;font-size:14px;font-variant-numeric:tabular-nums}
+@media(max-width:700px){#tblwrap{display:none}.tcards{display:grid;gap:6px}}
+@media(max-width:600px){.stack tr{background:var(--card);border-radius:10px;padding:10px 12px!important;margin-bottom:8px}.stack td{direction:rtl!important;text-align:start!important}.stack tbody{display:grid}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.banner{flex-wrap:nowrap;justify-content:space-between;text-align:start;gap:8px;padding:6px 8px 6px 12px}.banner .btn{flex:none}.acts .btn{flex:1 1 auto;justify-content:center}}
+@media(display-mode:standalone){body{overscroll-behavior:none}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-</head><body>
-<header><div class="wrap">
-<h1>האי הדרומי ברגל ובריצה</h1>
-<p>תוכנית לשני רצי שטח, מאמצע פברואר: לולאה של 4 שבועות, ועוד כ-10 ימים בצפון אם נשארים. השבילים, הגבהים והחניונים נלקחו מנתוני ה-DOC הפתוחים.</p>
-<div class="figs" id="figs"></div>
-</div></header>
-
-<div class="wrap">
-<div class="bar" role="group" aria-label="שכבות">
-<span class="lbl">במפה:</span>
-<button class="chip" data-layer="route" aria-pressed="true">מסלול נסיעה</button>
-<button class="chip" data-layer="tracks" aria-pressed="true">שבילים</button>
-<button class="chip" data-layer="camps" aria-pressed="false">חניוני DOC</button>
-<button class="chip" data-layer="attr" aria-pressed="true">אטרקציות</button>
-<button class="chip" data-layer="gems" aria-pressed="true">💎 מקומות נסתרים</button>
-<span class="lbl" style="margin-inline-start:10px">גרסה:</span>
-<button class="chip" data-part="all" aria-pressed="true">6 שבועות</button>
-<button class="chip" data-part="core" aria-pressed="false">4 שבועות</button>
+</head>
+<body class="mapmode">
+<header class="top">
+<div class="tb">
+<h1>⛰️ האי הדרומי</h1>
+<span class="net" id="net" hidden role="status"></span>
+<button class="ib act" id="install" hidden>📲 התקנה</button>
+<button class="ib" id="offbtn" hidden aria-label="מפות אופליין">📦<span class="dot" id="offdot" hidden></span></button>
 </div>
-<div class="tools">
-<button class="chip" id="locate">📍 איפה אני</button>
-<button class="chip" id="gpxall">⬇️ GPX של כל השבילים</button>
-<button class="chip" id="offbtn" hidden>📦 אופליין</button>
-<button class="chip act" id="install" hidden>📲 התקנה</button>
-<span class="net" id="net" hidden></span>
+<nav class="tabs" aria-label="מסכים">
+<a href="#" data-view="map" aria-current="page"><span aria-hidden="true">🗺️</span>מפה</a>
+<a href="#plan" data-view="plan"><span aria-hidden="true">📅</span>תוכנית</a>
+<a href="#tracks" data-view="tracks"><span aria-hidden="true">🥾</span>שבילים</a>
+<a href="#info" data-view="info"><span aria-hidden="true">ℹ️</span>מידע</a>
+</nav>
+</header>
+<div class="banner" id="offbanner" hidden><span id="offmsg"></span><button class="btn" id="offgo">הורדה</button><button class="x2" id="offx" aria-label="לא עכשיו">✕</button></div>
+<div class="banner" id="updbanner" hidden><span>יש גרסה חדשה של האפליקציה.</span><button class="btn" onclick="location.reload()">רענון</button></div>
+<main>
+<section class="view" id="v-map" aria-label="מפה">
+<div class="mapwrap">
+<div id="map" role="application" aria-label="מפת השבילים"></div>
+<div class="msearch"><input id="q" type="search" enterkeyhint="search" placeholder="🔎 חיפוש שביל, חניון, מקום או אזור" autocomplete="off" aria-label="חיפוש שביל, חניון, מקום או אזור"><div class="qres" id="qres" hidden role="listbox" aria-label="תוצאות חיפוש"></div></div>
+<div class="mapnote" id="mapnote" hidden role="status"></div>
+<div class="mbtns"><button class="fab" id="locate" aria-label="איפה אני" title="איפה אני">📍</button><button class="fab" id="layersbtn" aria-label="שכבות ומקרא" title="שכבות ומקרא" aria-expanded="false" aria-controls="layers">🗂️</button></div>
+<div class="layers" id="layers" hidden role="dialog" aria-label="שכבות ומקרא">
+<div class="k">רקע</div>
+<label><input type="radio" name="basemap" value="topo" checked> מפה טופוגרפית Topo50 (גם בלי רשת)</label>
+<label><input type="radio" name="basemap" value="aerial"> תצלום אוויר (צריך רשת)</label>
+<div class="k">מה מוצג</div>
+<div class="chips">
+<button class="chip" data-layer="tracks" aria-pressed="true">🥾 שבילים</button>
+<button class="chip" data-layer="camps" aria-pressed="false">⛺ חניוני DOC</button>
+<button class="chip" data-layer="attr" aria-pressed="true">⭐ אטרקציות</button>
+<button class="chip" data-layer="gems" aria-pressed="true">💎 נסתרים</button>
+<button class="chip" data-layer="route" aria-pressed="true">🚐 דרך הנסיעה</button>
 </div>
-<div class="banner" id="offbanner" hidden><span id="offmsg"></span><button class="btn" id="offgo">הורדת המפות</button></div>
-<div class="banner" id="updbanner" hidden><span>יש גרסה חדשה של הדף.</span><button class="btn" onclick="location.reload()">רענון</button></div>
-<div class="mapgrid">
-<div id="map" role="application" aria-label="מפת המסלול"></div>
-<div id="panel" aria-live="polite"></div>
-</div>
+<div class="k">גרסת הטיול</div>
+<div class="chips"><button class="chip" data-part="all" aria-pressed="true">6 שבועות</button><button class="chip" data-part="core" aria-pressed="false">4 שבועות</button></div>
+<div class="k">מקרא</div>
 <div class="legend">
-<span><i style="background:#0e3b32"></i>מסלול ליבה</span><span><i style="background:#c9a227"></i>הרחבה צפונה</span><span><i style="background:#c63b22;height:2px;border-top:2px dashed #c63b22;background:none"></i>סטייה ל-Milford</span>
-<span><i style="background:#1f7a5c"></i>שביל רגיל</span><span><i style="background:#c9a227"></i>קשה</span><span><i style="background:#c63b22"></i>אקסטרים</span><span><i style="background:#7b4bd6"></i>💎 שביל נסתר</span>
-<span>● ירוק = תחילת שביל · ● אדום = סוף · ◆ חום = חניון DOC</span>
+<span><i style="background:#1f7a5c"></i>שביל רגיל · <i style="background:#c9a227"></i>קשה · <i style="background:#c63b22"></i>אקסטרים</span>
+<span><i style="background:#7b4bd6"></i>💎 שביל נסתר (קו מקווקו)</span>
+<span><i style="background:#0e3b32"></i>דרך הנסיעה · <i style="background:#c9a227"></i>הרחבה צפונה</span>
+<span><b style="color:#1f9d55">●</b> התחלת שביל · <b style="color:#c63b22">●</b> סוף · <b style="color:#7a5a2f">◆</b> חניון DOC · <b style="color:#1a73e8">●</b> אתם</span>
 </div>
-<p class="src">לחצו על שביל, חניון או אטרקציה. לחיצה במקום ריק במפה פותחת את האזור הקרוב. המפה היא NZ Topo50 של LINZ. אם אריח לא נטען, מופיע קו חוף פשוט במקומו.</p>
-<dialog id="offdlg"><div class="dlg" style="position:relative">
-<button class="btn x" id="offclose" aria-label="סגירה">✕</button>
-<h2>📦 אופליין</h2>
-<p class="sub" id="offstate"></p>
-<div class="k">מפות Topo50 לפי אזור</div>
-<div class="packs" id="packs"></div>
-<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="dlall">הורדת כל המפות</button><button class="btn" id="dlsel">הורדת המסומנות</button><button class="btn" id="dldel">מחיקת המפות</button></div>
-<progress id="dlprog" value="0" max="1" hidden></progress>
-<p class="sub" id="dlmsg" aria-live="polite"></p>
-<p class="sub" id="storage"></p>
-<p class="sub" id="ioshint" hidden>באייפון: ב-Safari לחצו על "שיתוף" ואז על "הוסף למסך הבית". האפליקציה תיפתח גם בלי רשת.</p>
-<p class="src">מה עובד בלי רשת: כל הדף, השבילים, החניונים, התוכנית, ה-GPX, המיקום שלכם (GPS לא צריך רשת), והתחזית האחרונה שנטענה. מחוץ לאזורים השמורים, המפה מגדילה את האריח השמור הקרוב. תצלומי האוויר וקישורי ה-DOC צריכים רשת.</p>
-</div></dialog>
-
+<div class="k">תצוגה</div>
+<div class="chips"><button class="chip" data-theme-set="" aria-pressed="true">אוטומטי</button><button class="chip" data-theme-set="light" aria-pressed="false">☀️ בהיר</button><button class="chip" data-theme-set="dark" aria-pressed="false">🌙 כהה</button></div>
+<div class="k">הורדה</div>
+<button class="btn" data-gpxall>⬇️ GPX של כל השבילים והחניונים</button>
+</div>
+</div>
+<aside class="sheet" id="sheet" data-state="peek" aria-label="פרטים">
+<button class="grab" id="grab" aria-label="הגדלה או הקטנה של הפרטים"><i></i></button>
+<div id="panel"></div>
+</aside>
+</section>
+<section class="view page" id="v-plan" hidden aria-label="תוכנית"><div class="wrap">
 <section id="plan-s"><h2>תוכנית לפי ימים</h2>
+<p class="note">תוכנית לשני רצי שטח מאמצע פברואר: לולאה של 4 שבועות, ועוד כ-10 ימים בצפון אם נשארים. הקישו על שלב כדי לראות את האזור, השבילים והתחזית שלו במפה.</p>
+<div class="seg" role="group" aria-label="גרסת הטיול"><span class="sub">גרסה:</span><button class="chip" data-part="all" aria-pressed="true">6 שבועות</button><button class="chip" data-part="core" aria-pressed="false">4 שבועות</button></div>
+<div class="figs" id="figs"></div>
 <p class="sub" id="plansub"></p>
 <div class="plan" id="plan"></div></section>
-
 <section id="gems-s"><h2>💎 מקומות נסתרים</h2>
 <p class="sub">מקומות שמקומיים ובלוגרים ממליצים עליהם, ושרוב המטיילים מפספסים. חלקם שבילים עם קו מה-DOC, וחלקם נקודות. לחצו כדי לראות במפה.</p>
 <div class="list" id="gemlist" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))"></div>
 <p class="src">מקורות: <a href="https://www.wanaka.co.nz/wanaka-stories/hawea-hikes/">Wānaka: Hāwea hikes</a>, <a href="https://wanakalakeswimmers.wordpress.com/places-to-swm/">Wanaka Lake Swimmers</a>, <a href="https://jessandbentravel.com/ben-ohau-hike-greta-track/">Ben Ōhau / Greta Track</a>, <a href="https://www.tripideas.nz/place/borland-road">Borland Road</a>, <a href="https://www.tripideas.nz/blog/the-stunning-southern-scenic-route-the-best-of-fiordland">Southern Scenic Route</a>, <a href="https://www.abeltasman.com/nelson-tasman/golden-bay/">Golden Bay</a>, <a href="https://www.firstlighttravel.com/blog/what-to-do-in-nelson-tasman-region">Nelson Tasman hidden gems</a>, <a href="https://www.nzherald.co.nz/travel/new-zealands-best-natural-hot-springs-free-spas-and-luxury-soaks/GTWSVKNQFQUAAKKQ74VLIHUDDY/">NZ Herald: hot springs</a>, <a href="https://www.rankers.co.nz/regions/canterbury/filters/location~arthurs-pass">Rankers: Arthur's Pass</a>, <a href="https://en.wikipedia.org/wiki/Mount_Somers_/_Te_Kiekie">Mount Somers</a>. המיקומים מ-OpenStreetMap ומה-DOC.</p></section>
-
+</div></section>
+<section class="view page" id="v-tracks" hidden aria-label="שבילים"><div class="wrap">
 <section><h2>כל השבילים</h2>
-<p class="sub">המרחק לפי ה-DOC. העלייה והירידה מחושבות לאורך הקו בכיוון אחד. ~ מסמן שביל שנתוני ה-DOC שלו מפוצלים, ולכן העלייה שלו חלקית, ממודל גובה של 8 מ' של ניו זילנד, ולכן הן קרובות למציאות אבל לא מדויקות. בהלוך וחזור, הכפילו אותן. הזמנים הם זמני ההליכה של ה-DOC. לחצו על כותרת כדי למיין.</p>
-<div style="overflow-x:auto"><table class="stack" id="tbl"><thead><tr>
+<div class="filters">
+<input id="fq" type="search" placeholder="🔎 שם, אזור או מילה מההערות" aria-label="חיפוש שביל">
+<select id="fr" aria-label="אזור"></select>
+<select id="fm" aria-label="סוג"><option value="">כל הסוגים</option><option value="run">ריצה ביום</option><option value="over">לילה בבקתה</option><option value="multi">כמה ימים</option><option value="short">הליכה קצרה</option></select>
+<select id="fs" aria-label="מיון"><option value="region:1">מיון: לפי אזור</option><option value="km:1">קצר ← ארוך</option><option value="km:-1">ארוך ← קצר</option><option value="up:-1">הכי הרבה עלייה</option><option value="maxEl:-1">הכי גבוה</option><option value="x:-1">הכי קשה</option></select>
+</div>
+<div class="seg" role="group" aria-label="רמה"><button class="chip" data-fx="" aria-pressed="true">כל הרמות</button><button class="chip" data-fx="0" aria-pressed="false">רגיל</button><button class="chip" data-fx="1" aria-pressed="false">קשה</button><button class="chip" data-fx="2" aria-pressed="false">אקסטרים</button><span class="sub" id="fcount" role="status"></span></div>
+<p class="sub">המרחק לפי ה-DOC. העלייה מחושבת לאורך הקו בכיוון אחד, ממודל גובה של 8 מ'. בהלוך וחזור, הכפילו אותה. ~ מסמן שביל שהקו שלו מפוצל, ולכן העלייה חלקית. הקישו על שביל כדי לפתוח אותו במפה.</p>
+<div class="tcards" id="tcards"></div>
+<div style="overflow-x:auto" id="tblwrap"><table class="stack" id="tbl"><thead><tr>
 <th data-k="name">שביל</th><th data-k="region">אזור</th><th data-k="mode">סוג</th><th data-k="km">ק"מ</th><th data-k="up">↗ מ'</th><th data-k="maxEl">גובה מרבי</th><th data-k="time">זמן DOC</th><th data-k="x">רמה</th>
-</tr></thead><tbody></tbody></table></div></section>
-
+</tr></thead><tbody></tbody></table></div>
+<p><button class="btn" data-gpxall>⬇️ GPX של כל השבילים והחניונים</button></p>
+</section></div></section>
+<section class="view page" id="v-info" hidden aria-label="מידע"><div class="wrap">
+<section id="offline-s"><h2>📦 אופליין</h2>
+<div class="box"><p class="offcard"><span id="offcard">באתר: הדף נשמר בדפדפן. כדי לשמור גם את המפות, התקינו את האפליקציה.</span> <button class="btn pri" id="offcardbtn" hidden>ניהול המפות השמורות</button></p>
+<p class="sub">בלי רשת עובדים: כל הדף, השבילים, החניונים, התוכנית, קובצי ה-GPX, "איפה אני" (ה-GPS לא צריך רשת), והתחזית האחרונה שנטענה לכל מקום. מחוץ לאזורים השמורים, המפה מגדילה את האריח השמור הקרוב. תצלומי האוויר וקישורי ה-DOC צריכים רשת.</p>
+<p class="sub">אנדרואיד: כפתור "📲 התקנה" למעלה, או "התקנת אפליקציה" בתפריט של Chrome.</p><p class="sub ioshint" hidden>אייפון: ב-Safari לחצו על "שיתוף" ואז "הוסף למסך הבית".</p></div></section>
 <section id="van"><h2>ואן: לקנות או לשכור</h2>
 <div class="verdict">🟢 <b>אם יש סיכוי טוב שתישארו 6 שבועות או יותר, קנו.</b> קנו ואן עם green warrant, עשו בדיקה לפני הקנייה, ועדיף לקנות מסוחר עם התחייבות לקנייה חוזרת (buyback). אם אתם בטוחים שזה 4–5 שבועות, שכרו.</div>
 <div class="cmp" id="cmp"></div>
@@ -208,7 +347,6 @@ progress{width:100%;height:12px;accent-color:var(--ice)}
 <li><b>🔴 הזמינו עכשיו.</b> הוואנים הזולים לפברואר נגמרים.</li>
 </ul></div>
 </div></section>
-
 <section id="multi"><h2>טרקים של כמה ימים</h2>
 <p class="sub">הימים לפי קצב של רצי שטח. הק"מ והעלייה הם הערכה. לחצו על שם כדי לראות את השביל במפה.</p>
 <div style="overflow-x:auto"><table class="stack"><thead><tr><th>טרק</th><th>אזור</th><th>ק"מ</th><th>↗ מ'</th><th>ימים</th><th>למה</th></tr></thead><tbody>
@@ -242,382 +380,29 @@ progress{width:100%;height:12px;accent-color:var(--ice)}
 <li><b>לפני היציאה:</b> בדקו באתר DOC אילו בקתות בטרק שבחרתם דורשות הזמנה. DOC מוסיף בקתות להזמנה כל הזמן.</li>
 </ul></div>
 </div></section>
-
 <section id="tips"><h2>טיפים</h2>
 <div class="cols" id="tipcols"></div></section>
-
 <section><h2>מקורות</h2>
-<p class="src">שבילים וחניונים: <a href="https://doc-deptconservation.opendata.arcgis.com/">DOC open data</a> (CC BY 4.0). גבהים: <a href="https://www.opentopodata.org/datasets/nzdem/">OpenTopoData NZ DEM 8m</a>. כבישים: <a href="https://project-osrm.org/">OSRM</a> על <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. רקע: <a href="https://opentopomap.org">OpenTopoMap</a>, וקו חוף מ-<a href="https://www.naturalearthdata.com/">Natural Earth</a>. ואנים: <a href="https://www.backpackerboard.co.nz/noticeboard/self-contained-motorhomes.php">Backpackerboard</a>, <a href="https://campingapp.nz/self-contained-vehicles-nz">כללי ה-green warrant</a>, <a href="https://camperchamp.co.nz/nz/christchurch/">CamperChamp</a>, <a href="https://www.campervanplanet.com/new-zealand-campervan-rental-prices">CampervanPlanet</a>. מרוצים: <a href="https://www.trailrunningnz.com/calendar">TRNZ calendar</a>. משואות: <a href="https://www.locatorbeacons.co.nz/hireoutlets">locatorbeacons.co.nz</a>. מחירי בקתות: <a href="https://keepwell.co.nz/news/2026/11/doc-hut-tickets-can-now-be-bought-online/">DOC hut tickets online (Nov 2026)</a>, <a href="https://tramping.net.nz/huts/hut-fees">tramping.net.nz</a>. המחירים מקורבים. בדקו אותם לפני הזמנה.</p>
+<p class="src">שבילים וחניונים: <a href="https://doc-deptconservation.opendata.arcgis.com/">DOC open data</a> (CC BY 4.0). גבהים: <a href="https://www.opentopodata.org/datasets/nzdem/">OpenTopoData NZ DEM 8m</a>. כבישים: <a href="https://project-osrm.org/">OSRM</a> על <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. מפה: <a href="https://basemaps.linz.govt.nz/">LINZ NZ Topo50 ותצלומי אוויר</a> (CC BY 4.0), וקו חוף מ-<a href="https://www.naturalearthdata.com/">Natural Earth</a>. תחזית: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). ואנים: <a href="https://www.backpackerboard.co.nz/noticeboard/self-contained-motorhomes.php">Backpackerboard</a>, <a href="https://campingapp.nz/self-contained-vehicles-nz">כללי ה-green warrant</a>, <a href="https://camperchamp.co.nz/nz/christchurch/">CamperChamp</a>, <a href="https://www.campervanplanet.com/new-zealand-campervan-rental-prices">CampervanPlanet</a>. מרוצים: <a href="https://www.trailrunningnz.com/calendar">TRNZ calendar</a>. משואות: <a href="https://www.locatorbeacons.co.nz/hireoutlets">locatorbeacons.co.nz</a>. מחירי בקתות: <a href="https://keepwell.co.nz/news/2026/11/doc-hut-tickets-can-now-be-bought-online/">DOC hut tickets online (Nov 2026)</a>, <a href="https://tramping.net.nz/huts/hut-fees">tramping.net.nz</a>. המחירים מקורבים. בדקו אותם לפני הזמנה.</p>
 </section>
-</div>
+</div></section>
+</main>
+<dialog id="offdlg" aria-labelledby="offh"><div class="dlg" style="position:relative">
+<button class="btn x" id="offclose" aria-label="סגירה">✕</button>
+<h2 id="offh">📦 אופליין</h2>
+<p class="sub" id="offstate"></p>
+<p class="stale ioshint" hidden>באייפון: קודם פתחו את האתר ב-Safari, לחצו "שיתוף" ואז "הוסף למסך הבית". הורידו את המפות מתוך האפליקציה שעל המסך, כי ל-Safari ולאפליקציה יש אחסון נפרד.</p>
+<div class="k">מפות Topo50 לפי אזור</div>
+<div class="packs" id="packs"></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="dlall">הורדת כל המפות</button><button class="btn" id="dlsel">הורדת המסומנות</button><button class="btn" id="dldel">מחיקת המפות</button></div>
+<progress id="dlprog" value="0" max="1" hidden></progress>
+<button class="btn" id="dlstop" hidden>ביטול ההורדה</button>
+<p class="sub" id="dlmsg" aria-live="polite"></p>
+<p class="sub" id="storage"></p>
 
+<p class="src">מה עובד בלי רשת: כל הדף, השבילים, החניונים, התוכנית, ה-GPX, המיקום שלכם (GPS לא צריך רשת), והתחזית האחרונה שנטענה. מחוץ לאזורים השמורים, המפה מגדילה את האריח השמור הקרוב. תצלומי האוויר וקישורי ה-DOC צריכים רשת.</p>
+</div></dialog>
 <script>const DATA=__DATA__;const APP=__APP__;</script>
 <!--LEAFLET-->
-<script>
-{
-const {tracks,camps,routes,base,C}=DATA;
-const R=C.regions, META=C.meta;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MODE={run:'ריצה ביום',over:'לילה בבקתה',multi:'כמה ימים',short:'הליכה קצרה'};
-const XL=['רגיל','קשה','אקסטרים'];
-const XC=['#1f7a5c','#c9a227','#c63b22'];
-const ORDER=Object.keys(R);
-for(const t of tracks){const m=META[t.id]; if(!m) throw new Error('missing meta '+t.id); Object.assign(t,{region:m.r,mode:m.mode,x:m.x,he:m.he,gem:!!m.g,part:R[m.r].part})}
-const GEMC='#7b4bd6', col=t=>t.gem?GEMC:XC[t.x];
-let part='all';
-const inPart=p=>part==='all'||p!=='north';
-const hav=(a,b)=>{const r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,h=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 12742*Math.asin(Math.sqrt(h))};
-
-/* figures */
-const coreDays=C.plan.filter(p=>p.p==='core').reduce((s,p)=>s+p.d,0), allDays=C.plan.reduce((s,p)=>s+p.d,0);
-document.getElementById('figs').innerHTML=[[tracks.length,'שבילים עם קו מה-DOC'],[tracks.filter(t=>t.x===2).length,'אקסטרים'],[tracks.filter(t=>t.gem).length+C.gems.length,'מקומות נסתרים'],[camps.length,'חניוני DOC לרכב'],[coreDays+'–'+allDays,'ימים בתוכנית'],[routes.core.legs.reduce((s,l)=>s+l[0],0).toLocaleString('he-IL'),'ק"מ נסיעה בליבה']].map(([b,s])=>`<div><b><bdi>${b}</bdi></b><span>${s}</span></div>`).join('');
-
-/* map */
-const map=L.map('map',{zoomControl:true,scrollWheelZoom:true,preferCanvas:false}).setView([-43.6,170.6],7);
-window.__map=map;
-map.createPane('basePane').style.zIndex=150;
-for(const p of base.land) L.polygon(p,{pane:'basePane',stroke:true,color:'#8a9a7e',weight:1,fillColor:'#e6ead9',fillOpacity:1,interactive:false}).addTo(map);
-for(const p of base.lakes) L.polygon(p,{pane:'basePane',stroke:false,fillColor:'#8fc9e3',fillOpacity:1,interactive:false}).addTo(map);
-const LINZ='https://basemaps.linz.govt.nz/v1/tiles/';
-/* LINZ wants an API key for tiles outside its CDN cache. Like the LINZ basemaps site, make a temporary key from a
-   ULID (valid for 90 days from its time). Saved packs are stored without the key, and the worker ignores it. */
-const KEY=(()=>{const A='0123456789abcdefghjkmnpqrstvwxyz';let t=Date.now(),s='';for(let i=0;i<10;i++){s=A[t%32]+s;t=Math.floor(t/32)}const r=crypto.getRandomValues(new Uint8Array(16));for(const b of r)s+=A[b%32];return 'c'+s})();
-const topo=L.tileLayer(LINZ+'topo-raster/WebMercatorQuad/{z}/{x}/{y}.webp?api='+KEY,{maxZoom:17,maxNativeZoom:17,attribution:'NZ Topo50 © <a href="https://www.linz.govt.nz/">LINZ</a> CC BY 4.0 · DOC · OSRM'}).addTo(map);
-const aerial=L.tileLayer(LINZ+'aerial/WebMercatorQuad/{z}/{x}/{y}.webp?api='+KEY,{maxZoom:18,attribution:'תצלומי אוויר © <a href="https://www.linz.govt.nz/">LINZ</a> CC BY 4.0'});
-L.control.layers({'מפה טופוגרפית (אופליין)':topo,'תצלום אוויר (צריך רשת)':aerial},null,{position:'topleft'}).addTo(map);
-
-const layers={route:L.layerGroup().addTo(map),tracks:L.layerGroup().addTo(map),gems:L.layerGroup().addTo(map),camps:L.layerGroup(),attr:L.layerGroup().addTo(map),sel:L.layerGroup().addTo(map)};
-const routeLines={core:L.polyline(routes.core.line,{color:'#0e3b32',weight:5,opacity:.85}),north:L.polyline(routes.north.line,{color:'#c9a227',weight:5,opacity:.9}),mil:L.polyline(routes.mil.line,{color:'#c63b22',weight:4,dashArray:'6 8'})};
-const trackLines=new Map();
-for(const t of tracks){
-  const g=L.featureGroup(t.lines.map(l=>L.polyline(l,{color:col(t),weight:4,opacity:.95,dashArray:t.gem?'7 5':null})));
-  g.on('click',e=>{L.DomEvent.stop(e);selectTrack(t)});
-  g.bindTooltip(t.name,{sticky:true,className:'lname',direction:'top'});
-  trackLines.set(t.id,g);
-}
-for(const c of camps){
-  const m=L.marker([c.lat,c.lng],{icon:L.divIcon({className:'',html:'<div class="tent"></div>',iconSize:[12,12],iconAnchor:[6,6]}),keyboard:true,title:c.name});
-  m.on('click',e=>{L.DomEvent.stop(e);selectCamp(c)});
-  m.addTo(layers.camps);
-}
-const gemMarkers=C.gems.map(a=>{const m=L.marker([a.lat,a.lng],{icon:L.divIcon({className:'',html:`<div class="emo gem">${a.t}</div>`,iconSize:[26,26],iconAnchor:[13,13]}),title:a.n});m.on('click',e=>{L.DomEvent.stop(e);selectAttr(a,true)});return {a,m}});
-const attrMarkers=C.attractions.map(a=>{const m=L.marker([a.lat,a.lng],{icon:L.divIcon({className:'',html:`<div class="emo">${a.t}</div>`,iconSize:[22,22],iconAnchor:[11,11]}),title:a.n});m.on('click',e=>{L.DomEvent.stop(e);selectAttr(a)});return {a,m}});
-
-function draw(){
-  for(const k of ['route','tracks','gems','attr']) layers[k].clearLayers();
-  routeLines.core.addTo(layers.route); routeLines.mil.addTo(layers.route); if(part==='all') routeLines.north.addTo(layers.route);
-  for(const t of tracks) if(inPart(t.part)) trackLines.get(t.id).addTo(t.gem?layers.gems:layers.tracks);
-  for(const {a,m} of gemMarkers) if(inPart(R[a.r].part)) m.addTo(layers.gems);
-  for(const {a,m} of attrMarkers) if(inPart(R[a.r].part)) m.addTo(layers.attr);
-}
-draw();
-map.fitBounds(routeLines.core.getBounds().extend(routeLines.north.getBounds()),{padding:[4,4],maxZoom:8});
-
-document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{
-  const on=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',on); const l=layers[b.dataset.layer];
-  on?l.addTo(map):map.removeLayer(l);
-}));
-document.querySelectorAll('[data-part]').forEach(b=>b.addEventListener('click',()=>{
-  part=b.dataset.part; document.querySelectorAll('[data-part]').forEach(x=>x.setAttribute('aria-pressed',x===b)); draw(); renderPlan(); renderTable(); renderGems();
-}));
-
-/* panel */
-const panel=document.getElementById('panel');
-function intro(){setHash('');panel.innerHTML=`<h3 style="direction:rtl">בחרו משהו במפה</h3><p class="sub">לחצו על קו של שביל, על חניון ◆ או על אטרקציה. לחיצה במקום ריק פותחת את האזור הקרוב.</p><div class="k">אזורים</div><div class="list">${ORDER.filter(r=>inPart(R[r].part)).map(r=>`<button data-r="${r}"><span>${esc(R[r].name)}</span><small>${tracks.filter(t=>t.region===r).length} שבילים</small></button>`).join('')}</div>`;bindList()}
-function bindList(){
-  panel.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>selectRegion(b.dataset.r));
-  panel.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>selectTrack(tracks.find(t=>t.id==b.dataset.t)));
-  panel.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>selectCamp(camps[+b.dataset.c]));
-  panel.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>selectAttr(C.attractions[+b.dataset.a]));
-  panel.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>selectAttr(C.gems[+b.dataset.g],true));
-  panel.querySelectorAll('[data-gpx]').forEach(b=>b.onclick=()=>{const t=tracks.find(t=>t.id==b.dataset.gpx);download(slug(t.name)+'.gpx',gpx([t],[]))});
-  panel.querySelectorAll('[data-share]').forEach(b=>b.onclick=async()=>{const u=location.href;try{if(navigator.share)await navigator.share({url:u,title:document.title});else{await navigator.clipboard.writeText(u);b.textContent='הועתק'}}catch{}});
-  panel.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='הועתק'}catch{b.textContent=b.dataset.copy}});
-}
-const gmap=p=>`https://www.google.com/maps/dir/?api=1&destination=${p[0]},${p[1]}`;
-function profile(t){
-  const v=t.profile; if(!v||v.length<2) return '';
-  const mn=Math.min(...v),mx=Math.max(...v),w=300,h=80,sx=w/(v.length-1),sy=mx>mn?(h-10)/(mx-mn):0;
-  const pts=v.map((e,i)=>`${(i*sx).toFixed(1)},${(h-5-(e-mn)*sy).toFixed(1)}`).join(' ');
-  return `<svg class="prof" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="פרופיל גובה מ-${mn} עד ${mx} מטר"><polygon points="0,${h} ${pts} ${w},${h}" fill="${col(t)}" opacity=".25"/><polyline points="${pts}" fill="none" stroke="${col(t)}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="sub" style="display:flex;justify-content:space-between"><span>${mn} מ'</span><span>פרופיל לאורך הקו</span><span>${mx} מ'</span></div>`;
-}
-const nearest=(p,arr,get,n)=>arr.map((x,i)=>({x,i,d:hav(p,get(x))})).sort((a,b)=>a.d-b.d).slice(0,n);
-function selectTrack(t){
-  layers.sel.clearLayers();
-  L.featureGroup(t.lines.map(l=>L.polyline(l,{color:'#ffffff',weight:9,opacity:.9}))).addTo(layers.sel);
-  L.featureGroup(t.lines.map(l=>L.polyline(l,{color:col(t),weight:5}))).addTo(layers.sel);
-  const se=[[t.start,'#1f9d55','התחלה'],...(t.loop?[]:[[t.end,'#c63b22','סוף']])];
-  for(const [p,c,l] of se) L.marker(p,{icon:L.divIcon({className:'',html:`<div class="pin" style="width:18px;height:18px;background:${c}"></div>`,iconSize:[18,18],iconAnchor:[9,9]}),title:l}).addTo(layers.sel);
-  map.fitBounds(L.latLngBounds(t.lines.flat()).pad(.3),{maxZoom:14});
-  const nc=nearest(t.start,camps,c=>[c.lat,c.lng],3);
-  panel.innerHTML=`<div class="sub">${esc(R[t.region].name)}${t.part==='north'?' · הרחבה צפונה':''}</div><h3>${esc(t.name)}</h3>
-  <div class="tags">${t.gem?'<span class="tag gemt">💎 נסתר</span>':''}<span class="tag">${MODE[t.mode]}</span><span class="tag x${t.x}">${XL[t.x]}</span><span class="tag">DOC: ${esc(t.difficulty)}</span>${t.loop?'<span class="tag">לולאה</span>':''}</div>
-  <div class="stats"><div><b>${t.km_doc}</b><span>ק"מ לפי DOC</span></div><div><b>${t.up.toLocaleString('he-IL')}</b><span>↗ מ' ${t.partial?'בקו הראשי בלבד':'בכיוון אחד'}</span></div><div><b>${t.down.toLocaleString('he-IL')}</b><span>↘ מ' ${t.partial?'בקו הראשי בלבד':'בכיוון אחד'}</span></div><div><b>${t.maxEl.toLocaleString('he-IL')}</b><span>גובה מרבי, מ'</span></div></div>
-  <div class="sub">זמן DOC: <span dir="ltr">${esc(t.time)}</span>${t.chains>1?` · לשביל ${t.chains} קטעים, והקו הראשי הוא ${t.km_main} ק"מ`:''}</div>
-  ${profile(t)}
-  <p>${esc(t.he)}</p>
-  <div class="pts">${se.map(([p,c,l])=>`<div class="pt"><span class="dot" style="background:${c}"></span><b>${l}</b><code>${p[0].toFixed(5)}, ${p[1].toFixed(5)}</code><button class="btn" data-copy="${p[0].toFixed(5)}, ${p[1].toFixed(5)}">העתק</button><a class="btn" href="${gmap(p)}" target="_blank" rel="noopener">ניווט</a></div>`).join('')}</div>
-  <div class="en">${esc(t.intro)}</div>
-  <div class="pt"><a class="btn" href="${esc(t.url)}" target="_blank" rel="noopener">עמוד השביל ב-DOC ↗</a><button class="btn" data-gpx="${t.id}">⬇️ GPX</button><button class="btn" data-share>🔗 קישור</button></div>
-  <div class="k">תחזית ל-7 ימים</div><div data-wx="t${t.id}"></div>
-  <div class="k">חניוני DOC קרובים להתחלה</div><div class="list">${nc.map(({x,i,d})=>`<button data-c="${i}"><span>${esc(x.name)}</span><small>${d.toFixed(0)} ק"מ באוויר</small></button>`).join('')}</div>`;
-  bindList(); setHash('t='+t.id);
-  weather('t'+t.id,[{lat:t.start[0],lng:t.start[1],el:t.profile?.[0]??t.minEl,l:'בהתחלה'},{lat:t.start[0],lng:t.start[1],el:t.maxEl,l:'בנקודה הגבוהה'}]);
-}
-function selectCamp(c){
-  layers.sel.clearLayers(); L.circleMarker([c.lat,c.lng],{radius:12,color:'#7a5a2f',weight:3,fill:false}).addTo(layers.sel);
-  map.setView([c.lat,c.lng],Math.max(map.getZoom(),11));
-  const i=camps.indexOf(c), nt=nearest([c.lat,c.lng],tracks,t=>t.start,4);
-  panel.innerHTML=`<div class="sub">חניון DOC · ${esc(c.cat)}</div><h3>${esc(c.name)}</h3>
-  <div class="tags">${c.van?'<span class="tag">גישה לקמפרוואן</span>':'<span class="tag">גישה לרכב</span>'}${c.sites?`<span class="tag">${esc(c.sites)} מקומות</span>`:''}${+c.power?`<span class="tag">${esc(c.power)} עם חשמל</span>`:''}</div>
-  <div class="en">${esc(c.fac||'')}</div>
-  <div class="pt"><code>${c.lat}, ${c.lng}</code><button class="btn" data-copy="${c.lat}, ${c.lng}">העתק</button><a class="btn" href="${gmap([c.lat,c.lng])}" target="_blank" rel="noopener">ניווט</a></div>
-  <p class="sub">רוב החניונים מסוג Standard ו-Basic פועלים לפי סדר הגעה ובתשלום במקום. Serviced הם מוזמנים מראש, דרך bookings.doc.govt.nz.</p>
-  <div class="k">שבילים קרובים</div><div class="list">${nt.map(({x,d})=>`<button data-t="${x.id}"><span dir="ltr">${esc(x.name)}</span><small>${d.toFixed(0)} ק"מ</small></button>`).join('')}</div>
-  <div class="k">תחזית ל-7 ימים</div><div data-wx="c${i}"></div>`;
-  bindList(); setHash('c='+i); weather('c'+i,[{lat:c.lat,lng:c.lng,l:''}]);
-}
-function selectAttr(a,gem){
-  layers.sel.clearLayers(); map.setView([a.lat,a.lng],Math.max(map.getZoom(),10));
-  panel.innerHTML=`<div class="sub">${gem?'💎 מקום נסתר · ':''}${esc(R[a.r].name)}</div><h3 style="direction:rtl">${a.t} ${esc(a.n)}</h3><p>${esc(a.he)}</p><div class="pt"><a class="btn" href="${gmap([a.lat,a.lng])}" target="_blank" rel="noopener">ניווט</a></div>`;
-  bindList(); setHash((gem?'g=':'a=')+(gem?C.gems:C.attractions).indexOf(a));
-}
-function selectRegion(r){
-  layers.sel.clearLayers();
-  const ts=tracks.filter(t=>t.region===r), as=C.attractions.map((a,i)=>({a,i})).filter(x=>x.a.r===r), gs=C.gems.map((a,i)=>({a,i})).filter(x=>x.a.r===r);
-  const pts=[...ts.flatMap(t=>t.lines.flat()),...as.map(x=>[x.a.lat,x.a.lng]),...gs.map(x=>[x.a.lat,x.a.lng])];
-  if(pts.length) map.fitBounds(L.latLngBounds(pts).pad(.2),{maxZoom:12});
-  const ctr=pts.length?pts.reduce((s,p)=>[s[0]+p[0]/pts.length,s[1]+p[1]/pts.length],[0,0]):null;
-  const cs=ctr?nearest(ctr,camps,c=>[c.lat,c.lng],5).filter(x=>x.d<60):[];
-  const pl=C.plan.find(p=>p.r===r);
-  panel.innerHTML=`<div class="sub">${R[r].part==='north'?'הרחבה צפונה':'ליבה'}</div><h3 style="direction:ltr">${esc(R[r].name)}</h3>${pl?`<p>${esc(pl.he)}</p>`:''}
-  <div class="k">שבילים</div><div class="list">${ts.map(t=>`<button data-t="${t.id}"><span dir="ltr">${t.gem?'💎 ':''}${esc(t.name)}</span><small>${t.km_doc} ק"מ · ↗${t.up} · ${XL[t.x]}</small></button>`).join('')||'<span class="sub">אין</span>'}</div>
-  ${gs.length?`<div class="k">💎 מקומות נסתרים</div><div class="list">${gs.map(({a,i})=>`<button data-g="${i}"><span>${a.t} ${esc(a.n)}</span></button>`).join('')}</div>`:''}
-  ${as.length?`<div class="k">אטרקציות</div><div class="list">${as.map(({a,i})=>`<button data-a="${i}"><span>${a.t} ${esc(a.n)}</span></button>`).join('')}</div>`:''}
-  ${cs.length?`<div class="k">חניוני DOC באזור</div><div class="list">${cs.map(({x,i,d})=>`<button data-c="${i}"><span>${esc(x.name)}</span><small>${d.toFixed(0)} ק"מ</small></button>`).join('')}</div>`:''}
-  ${ctr?`<div class="k">תחזית ל-7 ימים במרכז האזור</div><div data-wx="r${r}"></div>`:''}`;
-  bindList(); setHash('r='+r); if(ctr) weather('r'+r,[{lat:ctr[0],lng:ctr[1],l:''}]);
-}
-const regionCentres=ORDER.map(r=>{const p=[...tracks.filter(t=>t.region===r).map(t=>t.start),...[...C.attractions,...C.gems].filter(a=>a.r===r).map(a=>[a.lat,a.lng])];return {r,c:p.length?[p.reduce((s,x)=>s+x[0],0)/p.length,p.reduce((s,x)=>s+x[1],0)/p.length]:null}}).filter(x=>x.c);
-map.on('click',e=>{const p=[e.latlng.lat,e.latlng.lng];const best=regionCentres.filter(x=>inPart(R[x.r].part)).map(x=>({...x,d:hav(p,x.c)})).sort((a,b)=>a.d-b.d)[0]; if(best&&best.d<120) selectRegion(best.r)});
-intro();
-
-/* plan */
-function renderPlan(){
-  let day=1;
-  document.getElementById('plansub').textContent=part==='all'?`6 שבועות: ${allDays} ימים, ועוד ימי רזרבה למזג אוויר. החלק הצפוני מסומן בצהוב.`:`4 שבועות: ${coreDays} ימים, בלי החלק הצפוני. מ-Christchurch נוסעים ישר ל-Arthur's Pass.`;
-  document.getElementById('plan').innerHTML=C.plan.map((p,i)=>{const on=inPart(p.p);const s=on?day:null;if(on)day+=p.d;return `<button class="step ${p.p}${on?'':' off'}" data-pr="${p.r}" ${on?'':'aria-disabled="true"'}><div class="days"><span dir="ltr">${on?(p.d>1?`${s}–${s+p.d-1}`:s):'—'}</span><small>${p.d} ${p.d>1?'ימים':'יום'}</small></div><div><h3 dir="ltr" style="text-align:right">${esc(R[p.r].name)}</h3><div>${esc(p.he)}</div></div></button>`}).join('');
-  document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{selectRegion(b.dataset.pr);document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'})});
-}
-renderPlan();
-function renderGems(){
-  const items=[...tracks.filter(t=>t.gem&&inPart(t.part)).map(t=>({k:'t',id:t.id,n:t.name,r:t.region,s:`${t.km_doc} ק"מ · ↗${t.up}`})),...C.gems.map((a,i)=>({k:'g',id:i,n:a.t+' '+a.n,r:a.r,s:''})).filter(x=>inPart(R[x.r].part))].sort((a,b)=>ORDER.indexOf(a.r)-ORDER.indexOf(b.r));
-  const el=document.getElementById('gemlist');
-  el.innerHTML=items.map(x=>`<button data-k="${x.k}" data-id="${x.id}"><span><b dir="ltr">${esc(x.n)}</b><br><small dir="ltr">${esc(R[x.r].name)}</small></span><small>${x.s}</small></button>`).join('');
-  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{b.dataset.k==='t'?selectTrack(tracks.find(t=>t.id==b.dataset.id)):selectAttr(C.gems[+b.dataset.id],true);document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'})});
-}
-renderGems();
-document.querySelectorAll('[data-mt]').forEach(a=>a.onclick=e=>{e.preventDefault();selectTrack(tracks.find(t=>t.id==a.dataset.mt));document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'})});
-
-/* table */
-let sortK='region',sortDir=1;
-const val=(t,k)=>k==='region'?ORDER.indexOf(t.region):k==='km'?t.km_doc:k==='mode'?MODE[t.mode]:t[k];
-function renderTable(){
-  const rows=tracks.filter(t=>inPart(t.part)).sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);return (x>y?1:x<y?-1:0)*sortDir||ORDER.indexOf(a.region)-ORDER.indexOf(b.region)});
-  document.querySelector('#tbl tbody').innerHTML=rows.map(t=>`<tr tabindex="0" data-id="${t.id}"><td class="nm">${t.gem?'💎 ':''}${esc(t.name)}</td><td dir="ltr" style="text-align:right">${esc(R[t.region].name)}</td><td>${MODE[t.mode]}</td><td class="n">${t.km_doc}</td><td class="n">${t.partial?'~':''}${t.up.toLocaleString('he-IL')}</td><td class="n">${t.maxEl.toLocaleString('he-IL')}</td><td dir="ltr" style="text-align:right">${esc(t.time)}</td><td><span class="tag x${t.x}">${XL[t.x]}</span></td></tr>`).join('');
-  document.querySelectorAll('#tbl tbody tr').forEach(tr=>{const go=()=>{selectTrack(tracks.find(t=>t.id==tr.dataset.id));document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'})};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
-}
-document.querySelectorAll('#tbl th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortDir=sortK===k?-sortDir:1;sortK=k;renderTable()});
-renderTable();
-addEventListener('claude:export',e=>e.detail.setRows('#tbl',tracks.map(t=>({'שביל':t.name,'אזור':R[t.region].name,'סוג':MODE[t.mode],'ק"מ':t.km_doc,'עלייה':t.up,'גובה מרבי':t.maxEl,'זמן DOC':t.time,'רמה':XL[t.x],'הערות':t.he,'DOC':t.url,'התחלה':t.start.join(', ')}))));
-
-/* van compare */
-const V=[['שכירות, תקציבי','#0f8fc4',5000,7000,'כ-NZ$140 ליום × 42, ועוד ביטוח'],['קנייה, הפסד במכירה','#1f7a5c',2000,4000,'קונים ב-~10,000 ומוכרים ב-6,500–8,000'],['קנייה, עלויות נוספות','#c9a227',600,1500,'בדיקה, ביטוח, רישוי ותיקונים']];
-const vmax=8000;
-document.getElementById('cmp').innerHTML=V.map(([n,c,a,b,s])=>`<div class="row"><span>${n}</span><div class="track"><div class="fill" style="width:${b/vmax*100}%;background:${c}">NZ$${a.toLocaleString('en')}–${b.toLocaleString('en')}</div></div></div><div class="row"><span></span><span class="sub">${s}</span></div>`).join('');
-
-/* tips */
-const TIPS=[
- ['בטיחות',['🔴 שכרו משואת מצוקה (PLB): בערך NZ$30 ל-3 ימים. יש עשרות נקודות השכרה, למשל מרכז ה-DOC ב-Te Anau ו-Macpac ב-Wānaka. החילוץ בניו זילנד חינם.','לפני כל טרק, השאירו תוכנית עם תאריך חזרה ב-AdventureSmart.','🔴 חציית נהרות היא הסכנה מספר 1. אחרי גשם מחכים שהמים ירדו, גם יום שלם.','תחזית לרכסים: MetService mountain forecasts. בפיורדלנד ובחוף המערבי השאירו ימי רזרבה.','השבילים טכניים, עם שורשים, בוץ ולוחות סלע. אל תתכננו לפי קצב ריצה בכביש.']],
- ['בקתות ואישורים',['Great Walk ביום אחד לא דורש הזמנה. לילה בבקתת Great Walk עולה לתייר כ-NZ$132.','בקתה רגילה עולה בערך NZ$15 ללילה, ומאז נובמבר 2026 קונים כרטיס באתר ה-DOC. יש גם Backcountry Hut Pass שנתי, בערך NZ$140–160. המקורות לא מסכימים על המחיר.','בקתות שצריך להזמין עכשיו: Mueller Hut, ‏Welcome Flat (Copland), ‏Angelus Hut. מזמינים ב-bookings.doc.govt.nz.','ישראלים: NZeTA ומס תיירות (IVL). הפטור מוויזה הוא עד 3 חודשים.']],
- ['מרוצים בזמן שלכם',['🏁 Shotover Moonlight, ‏Queenstown: ‏20 בפברואר 2027, מרחקים של 10–56 ק"מ.','🏁 Old Ghost Ultra, ‏85 ק"מ: ‏20 בפברואר 2027.','🏁 Motatapu, מ-Wānaka עד Arrowtown: ‏6 במרץ 2027, 15–52 ק"מ. בתוכנית של 6 שבועות אתם ב-Wānaka בדיוק אז.','בדקו את ההרשמה באתר המארגנים. התאריכים לקוחים מלוחות שנה חיצוניים.']],
- ['ואן ויומיום',['🔴 ביוסקיוריטי: נקו את נעלי השטח ואת האוהל לפני הטיסה, והצהירו עליהם בנחיתה. בודקים את זה ברצינות.','"Check, Clean, Dry": בין נהרות, נקו וייבשו ציוד שנרטב, נגד האצה Didymo.','קמפינג חופשי מותר רק עם green warrant. חניוני DOC עולים בערך NZ$10–25 ללילה. מקלחות יש בחניוני Holiday Park ובבריכות עירוניות.','אפליקציות: CamperMate ו-Rankers לחניונים, ו-NZ Topo50 במפות אופליין. ברוב ההרים אין קליטה.','מלאו דלק ואוכל לפני Haast Pass ולפני החוף המערבי. Pak\'nSave היא רשת הסופרמרקטים הזולה ביותר.','זבובי חול: דוחה כמו Bushman. תוכי קיאה: אל תשאירו נעליים בחוץ.','שעות אור: באמצע פברואר מחשיך בערך ב-20:45, ובסוף מרץ בערך ב-19:45.']]
-];
-document.getElementById('tipcols').innerHTML=TIPS.map(([h,l])=>`<div class="box"><h3>${h}</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
-
-/* ---------- deep links: #t=<track> #c=<camp> #r=<region> #a=/#g=<place> #me ---------- */
-var ROUTED=false;
-function setHash(h){if(!ROUTED)return;const u=location.pathname+location.search+(h?'#'+h:'');if(u!==location.pathname+location.search+location.hash)history.replaceState(null,'',u)}
-function route(){
-  const m=/^#(\w+)=(.+)$/.exec(location.hash);if(!m)return false;
-  const [,k,v]=m;
-  if(k==='t'){const t=tracks.find(t=>t.id==v);if(t){selectTrack(t);return true}}
-  if(k==='c'&&camps[+v]){selectCamp(camps[+v]);return true}
-  if(k==='r'&&R[v]){selectRegion(v);return true}
-  if(k==='a'&&C.attractions[+v]){selectAttr(C.attractions[+v]);return true}
-  if(k==='g'&&C.gems[+v]){selectAttr(C.gems[+v],true);return true}
-  return false;
-}
-
-/* ---------- GPX, built in the browser so it works offline ---------- */
-const slug=s=>String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'track';
-const xe=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function gpx(ts,wpts){
-  const w=wpts.map(p=>`<wpt lat="${p.lat}" lon="${p.lng}"><name>${xe(p.name)}</name>${p.desc?`<desc>${xe(p.desc)}</desc>`:''}${p.sym?`<sym>${p.sym}</sym>`:''}</wpt>`).join('\n');
-  const tk=ts.map(t=>`<trk><name>${xe(t.name)}</name><desc>${xe(`${t.km_doc} km · +${t.up} m · ${t.time} · DOC ${t.difficulty}`)}</desc><link href="${xe(t.url)}"/>${t.lines.map(l=>`<trkseg>${l.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}"/>`).join('')}</trkseg>`).join('')}</trk>`).join('\n');
-  const st=ts.length===1?[{lat:ts[0].start[0],lng:ts[0].start[1],name:ts[0].name+' (start)',sym:'Trailhead'},...(ts[0].loop?[]:[{lat:ts[0].end[0],lng:ts[0].end[1],name:ts[0].name+' (end)',sym:'Flag, Red'}])]:[];
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="nz-south-island" xmlns="http://www.topografix.com/GPX/1/1">\n${st.map(p=>`<wpt lat="${p.lat}" lon="${p.lng}"><name>${xe(p.name)}</name><sym>${p.sym}</sym></wpt>`).join('\n')}\n${w}\n${tk}\n</gpx>\n`;
-}
-function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/gpx+xml'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
-document.getElementById('gpxall').onclick=()=>download('nz-south-island.gpx',gpx(tracks.filter(t=>inPart(t.part)),[
-  ...camps.map(c=>({lat:c.lat,lng:c.lng,name:'DOC '+c.name,desc:c.cat,sym:'Campground'})),
-  ...C.attractions.map(a=>({lat:a.lat,lng:a.lng,name:a.n,desc:a.he,sym:'Scenic Area'})),
-  ...C.gems.map(a=>({lat:a.lat,lng:a.lng,name:'💎 '+a.n,desc:a.he,sym:'Scenic Area'}))]));
-
-/* ---------- weather: Open-Meteo, the last answer kept for offline ---------- */
-const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const WMO=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌧️':c<=86?'🌨️':'⛈️';
-const ago=ms=>{const m=Math.round(ms/60000);return m<60?`לפני ${m} דק'`:m<48*60?`לפני ${Math.round(m/60)} שע'`:`לפני ${Math.round(m/1440)} ימים`};
-async function weather(key,pts){
-  const el=()=>panel.querySelector(`[data-wx="${key}"]`);
-  const k='wx:'+key, old=store.get(k);
-  const show=(rec,note)=>{const e=el();if(e)e.innerHTML=wxHtml(rec,pts)+`<div class="src">Open-Meteo · ${ago(Date.now()-rec.at)}${note?' · '+note:''}</div>`};
-  if(old) show(old,navigator.onLine?'מתעדכן…':'עותק שמור');
-  else {const e=el();if(e)e.innerHTML=`<div class="sub">${navigator.onLine?'טוען תחזית…':'אין רשת ואין תחזית שמורה למקום הזה.'}</div>`}
-  if(!navigator.onLine) return;
-  const q=new URLSearchParams({latitude:pts.map(p=>p.lat.toFixed(3)).join(','),longitude:pts.map(p=>p.lng.toFixed(3)).join(','),daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max',timezone:'Pacific/Auckland',forecast_days:'7'});
-  if(pts.every(p=>p.el!=null)) q.set('elevation',pts.map(p=>Math.round(p.el)).join(','));
-  try{
-    const r=await fetch('https://api.open-meteo.com/v1/forecast?'+q,{cache:'no-store'}); if(!r.ok) throw 0;
-    let d=await r.json(); if(!Array.isArray(d)) d=[d];
-    const rec={at:Date.now(),d:d.map(x=>x.daily)}; store.set(k,rec); show(rec);
-  }catch{ if(old) show(old,'עותק שמור'); else {const e=el();if(e)e.innerHTML='<div class="sub">התחזית לא נטענה.</div>'} }
-}
-function wxHtml(rec,pts){
-  const days=rec.d[0].time, hi=rec.d[rec.d.length-1], lo=rec.d[0], warns=[];
-  const wd=['א','ב','ג','ד','ה','ו','ש'];
-  const cells=days.map((t,i)=>{
-    const g=Math.max(...rec.d.map(x=>x.wind_gusts_10m_max[i]??0)), pr=lo.precipitation_sum[i]??0, tmin=hi.temperature_2m_min[i];
-    const bad=g>=70||pr>=25||tmin<=0; const dn=wd[new Date(t+'T12:00').getDay()]+' '+t.slice(8);
-    if(g>=70) warns.push(`🔴 ${dn}: משבי רוח עד ${Math.round(g)} קמ"ש${pts.length>1?' ברכס':''}.`);
-    if(pr>=25) warns.push(`🔴 ${dn}: ${Math.round(pr)} מ"מ גשם. נחלים עולים מהר, אל תחצו.`);
-    else if(pr>=10) warns.push(`🟠 ${dn}: ${Math.round(pr)} מ"מ גשם.`);
-    if(tmin<=0) warns.push(`❄️ ${dn}: ${Math.round(tmin)}° ${pts.length>1?'בנקודה הגבוהה':''}, קרה ושלג אפשריים.`);
-    return `<div class="${bad?'warn':''}" title="${t}"><span>${dn}</span><b>${WMO(lo.weather_code[i])}</b>${Math.round(lo.temperature_2m_max[i])}°/${Math.round(lo.temperature_2m_min[i])}°${pts.length>1?`<br><small>${Math.round(hi.temperature_2m_max[i])}°/${Math.round(hi.temperature_2m_min[i])}° ⛰️</small>`:''}<br>${pr>=0.5?pr.toFixed(0)+' מ"מ':'—'}<br>💨${Math.round(g)}</div>`});
-  return `<div class="wx">${cells.join('')}</div>${pts.length>1?`<div class="sub">מספר עליון: ${pts[0].l} (${Math.round(pts[0].el)} מ'). ⛰️: ${pts[1].l} (${Math.round(pts[1].el)} מ').</div>`:''}${warns.length?`<div class="warns">${warns.slice(0,5).map(w=>`<div>${w}</div>`).join('')}</div>`:''}`;
-}
-
-/* ---------- where am I: works with GPS only, no network ---------- */
-let meLayer=null;
-function along(line,i){let d=0;for(let k=1;k<=i;k++)d+=hav(line[k-1],line[k]);return d}
-function whereAmI(p,acc){
-  if(meLayer) map.removeLayer(meLayer);
-  meLayer=L.layerGroup([L.circle(p,{radius:acc,color:'#1a73e8',weight:1,fillOpacity:.1,interactive:false}),L.marker(p,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]}),title:'אתם כאן',zIndexOffset:1000})]).addTo(map);
-  map.setView(p,Math.min(Math.max(map.getZoom(),12),15));
-  let best=null;
-  for(const t of tracks) for(const l of t.lines) for(let i=0;i<l.length;i++){const d=hav(p,l[i]);if(!best||d<best.d)best={t,l,i,d}}
-  let on='';
-  if(best&&best.d<0.5){
-    const done=along(best.l,best.i),tot=along(best.l,best.l.length-1),t=best.t;
-    const pr=t.profile&&t.lines.length===1?t.profile[Math.round(best.i/(best.l.length-1)*(t.profile.length-1))]:null;
-    on=`<div class="prog"><b dir="ltr">${esc(t.name)}</b> · ${Math.round(best.d*1000)} מ' מהקו<br>עברתם בערך ${done.toFixed(1)} ק"מ מתוך ${tot.toFixed(1)}. נשארו ${(tot-done).toFixed(1)} ק"מ${pr!=null?` · גובה בערך ${pr} מ'`:''}.<div class="bar2"><i style="width:${(done/tot*100).toFixed(0)}%"></i></div><button class="btn" data-t="${t.id}" style="margin-top:6px">פתיחת השביל</button></div>`;
-  }
-  const nt=nearest(p,tracks.filter(t=>inPart(t.part)),t=>t.start,5), nc=nearest(p,camps,c=>[c.lat,c.lng],5);
-  const na=nearest(p,[...C.attractions.map((a,i)=>({a,k:'a',i})),...C.gems.map((a,i)=>({a,k:'g',i}))],x=>[x.a.lat,x.a.lng],4);
-  layers.sel.clearLayers();
-  panel.innerHTML=`<div class="sub">המיקום שלכם · דיוק ${Math.round(acc)} מ'</div><h3 style="direction:rtl">📍 אתם כאן</h3>
-  <div class="pt"><code>${p[0].toFixed(5)}, ${p[1].toFixed(5)}</code><button class="btn" data-copy="${p[0].toFixed(5)}, ${p[1].toFixed(5)}">העתק</button><button class="btn" id="relocate">עדכון</button></div>${on}
-  <div class="k">התחלות שבילים קרובות</div><div class="list">${nt.map(({x,d})=>`<button data-t="${x.id}"><span dir="ltr">${esc(x.name)}</span><small>${d.toFixed(1)} ק"מ באוויר</small></button>`).join('')}</div>
-  <div class="k">חניוני DOC קרובים</div><div class="list">${nc.map(({x,i,d})=>`<button data-c="${i}"><span>${esc(x.name)}</span><small>${d.toFixed(1)} ק"מ</small></button>`).join('')}</div>
-  <div class="k">מקומות קרובים</div><div class="list">${na.map(({x,d})=>`<button data-${x.k}="${x.i}"><span>${x.a.t} ${esc(x.a.n)}</span><small>${d.toFixed(0)} ק"מ</small></button>`).join('')}</div>
-  <div class="k">תחזית כאן</div><div data-wx="me"></div>`;
-  bindList(); document.getElementById('relocate').onclick=locate;
-  weather('me',[{lat:p[0],lng:p[1],l:''}]);
-}
-function locate(){
-  const b=document.getElementById('locate');
-  if(!navigator.geolocation){b.textContent='📍 אין GPS בדפדפן';return}
-  b.textContent='📍 מאתר…';
-  navigator.geolocation.getCurrentPosition(pos=>{b.textContent='📍 איפה אני';whereAmI([pos.coords.latitude,pos.coords.longitude],pos.coords.accuracy);document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'})},
-    e=>{b.textContent='📍 איפה אני';panel.innerHTML=`<h3 style="direction:rtl">📍 המיקום לא התקבל</h3><p class="sub">${esc(e.message)}. בדקו שהרשאת המיקום פתוחה לאתר.</p>`},
-    {enableHighAccuracy:true,timeout:30000,maximumAge:60000});
-}
-document.getElementById('locate').onclick=locate;
-
-/* ---------- network status ---------- */
-const net=document.getElementById('net');
-function netState(){net.hidden=navigator.onLine;net.className='net'+(navigator.onLine?'':' off');net.textContent='אין רשת · עובדים מהעותק השמור'}
-addEventListener('online',netState);addEventListener('offline',netState);netState();
-
-/* ---------- the installed app: service worker, map packs, install ---------- */
-if(APP&&'serviceWorker' in navigator){
-  const hadCtl=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js').catch(()=>{});
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl)document.getElementById('updbanner').hidden=false});
-  const TILE=(z,x,y)=>`${LINZ}topo-raster/WebMercatorQuad/${z}/${x}/${y}.webp`;
-  const $=id=>document.getElementById(id), dlg=$('offdlg');
-  let INDEX=null, busy=false;
-  const mb=b=>(b/1e6).toFixed(b<1e7?1:0)+' מ"ב';
-  async function have(){if(!window.caches)return {};const c=await caches.open('tiles-meta');const out={};for(const p of INDEX.packs){const r=await c.match('/__pack/'+p.id);out[p.id]=r?(await r.text())===p.sha256?'ok':'old':null}return out}
-  async function refresh(){
-    if(!INDEX) return;
-    const h=await have(), all=INDEX.packs, n=all.filter(p=>h[p.id]==='ok').length, tot=all.reduce((s,p)=>s+p.bytes,0);
-    const ctl=!!navigator.serviceWorker.controller;
-    $('offstate').textContent=`${ctl?'✓ הדף שמור לאופליין.':'הדף עוד נשמר לאופליין…'} מפות: ${n} מתוך ${all.length} חבילות שמורות.`;
-    $('packs').innerHTML=all.map(p=>`<label class="pack"><input type="checkbox" value="${p.id}" ${h[p.id]==='ok'?'':'checked'}><span dir="ltr" style="text-align:right">${esc(p.region==='base'?'בסיס: כל האי + דרך הנסיעה':R[p.region]?.name||p.id)}${p.id!==p.region?` (${p.id.split('-').pop()})`:''}</span><small>${h[p.id]==='ok'?'<span class="ok">✓ שמור</span>':h[p.id]==='old'?'יש עדכון · ':''}${h[p.id]==='ok'?'':mb(p.bytes)}</small></label>`).join('');
-    $('dlall').textContent=`הורדת כל המפות (${mb(all.filter(p=>h[p.id]!=='ok').reduce((s,p)=>s+p.bytes,0))||'0 מ"ב'})`;
-    $('dlall').disabled=n===all.length||busy; $('dlsel').disabled=busy; $('dldel').disabled=busy||!n;
-    if(navigator.storage?.estimate){const e=await navigator.storage.estimate();const pst=navigator.storage.persisted?await navigator.storage.persisted():false;$('storage').textContent=`אחסון בשימוש: ${mb(e.usage||0)} מתוך ${mb(e.quota||0)} פנויים לאתר.${pst?' האחסון מוגן ממחיקה.':''}`}
-    const missing=all.length-n;
-    $('offbanner').hidden=!missing||busy;
-    $('offmsg').textContent=missing===all.length?`המפות עדיין לא שמורות במכשיר. הורידו אותן ברשת אלחוטית (${mb(tot)}) כדי שהמפה תעבוד בלי קליטה.`:`${missing} חבילות מפה עדיין לא שמורות.`;
-  }
-  async function getPack(p,onBytes){
-    const r=await fetch('tiles/'+p.file,{cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status);
-    const rd=r.body.getReader(), parts=[]; let got=0;
-    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onBytes(value.length)}
-    const buf=new Uint8Array(got);let o=0;for(const v of parts){buf.set(v,o);o+=v.length}
-    if(crypto.subtle){const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join('');if(h!==p.sha256)throw new Error('checksum')}
-    const hl=new DataView(buf.buffer).getUint32(0,true), head=JSON.parse(new TextDecoder().decode(buf.subarray(4,4+hl))), base=4+hl;
-    const c=await caches.open('tiles');
-    for(let i=0;i<head.tiles.length;i+=64) await Promise.all(head.tiles.slice(i,i+64).map(([z,x,y,off,len])=>c.put(TILE(z,x,y),new Response(buf.slice(base+off,base+off+len),{headers:{'content-type':'image/webp'}}))));
-    await (await caches.open('tiles-meta')).put('/__pack/'+p.id,new Response(p.sha256));
-  }
-  async function fetchPacks(ids){
-    if(busy||!ids.length) return; busy=true;
-    try{await navigator.storage?.persist?.()}catch{}
-    const list=INDEX.packs.filter(p=>ids.includes(p.id)), tot=list.reduce((s,p)=>s+p.bytes,0); let got=0, fail=0;
-    const pr=$('dlprog'); pr.hidden=false; pr.max=tot; pr.value=0; await refresh();
-    for(const p of list){
-      $('dlmsg').textContent=`מוריד: ${R[p.region]?.name||'בסיס'} · ${mb(got)} מתוך ${mb(tot)}`;
-      const start=got;
-      try{await getPack(p,n=>{got+=n;pr.value=got;$('dlmsg').textContent=`מוריד: ${R[p.region]?.name||'בסיס'} · ${mb(got)} מתוך ${mb(tot)}`})}
-      catch(e){fail++;got=start+p.bytes}
-    }
-    busy=false; pr.hidden=true;
-    $('dlmsg').textContent=fail?`${fail} חבילות לא ירדו. בדקו את הרשת ונסו שוב.`:'✓ המפות שמורות. אפשר לעבוד בלי רשת.';
-    topo.redraw(); refresh();
-  }
-  $('offbtn').hidden=false;
-  $('offbtn').onclick=()=>{dlg.showModal();refresh()};
-  $('offclose').onclick=()=>dlg.close();
-  $('offgo').onclick=()=>{dlg.showModal();fetchPacks(INDEX.packs.map(p=>p.id))};
-  $('dlall').onclick=async()=>{const h=await have();fetchPacks(INDEX.packs.filter(p=>h[p.id]!=='ok').map(p=>p.id))};
-  $('dlsel').onclick=()=>fetchPacks([...$('packs').querySelectorAll('input:checked')].map(i=>i.value));
-  $('dldel').onclick=async()=>{await caches.delete('tiles');await caches.delete('tiles-meta');$('dlmsg').textContent='המפות נמחקו מהמכשיר.';refresh()};
-  if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone) $('ioshint').hidden=false;
-  let deferred=null;
-  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').hidden=false});
-  $('install').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('install').hidden=true};
-  addEventListener('appinstalled',()=>{$('install').hidden=true;dlg.showModal();refresh()});
-  fetch('tiles/index.json').then(r=>r.json()).then(j=>{INDEX=j;refresh()}).catch(()=>{});
-  navigator.serviceWorker.ready.then(refresh);
-}
-
-/* open the linked item last, once everything it uses exists */
-if(route()) document.getElementById('map').scrollIntoView({block:'center'});
-ROUTED=true;
-addEventListener('hashchange',()=>{ROUTED=false;route();ROUTED=true});
-}
-</script>
+<!--APP-->
 </body></html>

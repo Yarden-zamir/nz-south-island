@@ -57,6 +57,8 @@ def page(app):
     h = h.replace("<!--HEAD-->", APP_HEAD if app else ONE_HEAD)
     h = h.replace("<!--LEAFLET-->", '<script src="vendor/leaflet.min.js"></script>' if app else '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>')
     h = h.replace("__APP__", "true" if app else "false")
+    assert h.count("<!--APP-->") == 1
+    h = h.replace("<!--APP-->", "<script>\n" + (ROOT / "src" / "app.js").read_text().replace("</", "<\\/") + "</script>")
     return h.replace("__DATA__", data_json())
 
 

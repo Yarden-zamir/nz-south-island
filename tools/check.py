@@ -19,7 +19,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ap = argparse.ArgumentParser()
 ap.add_argument("--url")
-ap.add_argument("--packs", default="chch,kaik", help="packs to download in the test")
+ap.add_argument("--packs", default="base-1,base-2,chch,kaik", help="packs to download in the test")
 ap.add_argument("--shots", default=str(ROOT / "build"))
 args = ap.parse_args()
 
@@ -60,6 +60,23 @@ with sync_playwright() as p:
     manifest = page.evaluate("fetch('manifest.webmanifest').then(r => r.json())")
     ok(manifest["display"] == "standalone" and any(i["sizes"] == "512x512" for i in manifest["icons"]), "manifest is installable")
     ok(page.locator("#offbanner").is_visible(), "banner asks to download maps")
+
+    # tap a track on the map: the sheet opens with its details, and Back closes it
+    tid = page.evaluate("DATA.tracks.find(t => t.name.startsWith('Roys Peak')).id")
+    page.evaluate(f"(() => {{ const l = DATA.tracks.find(t => t.id == {tid}).lines[0]; __map.setView(l[Math.floor(l.length / 2)], 14, {{animate: false}}) }})()")
+    page.wait_for_timeout(1200)
+    x, y = page.evaluate(f"""(() => {{ const t = DATA.tracks.find(t => t.id == {tid}), l = t.lines[0], q = l[Math.floor(l.length / 2)];
+      const pt = __map.latLngToContainerPoint(q), r = document.getElementById('map').getBoundingClientRect(); return [r.left + pt.x + 7, r.top + pt.y + 7] }})()""")
+    page.touchscreen.tap(x, y)
+    page.wait_for_timeout(1200)
+    state = page.evaluate("document.getElementById('sheet').dataset.state")
+    head = page.inner_text("#panel .ph")
+    ok(state == "half" and "Roys Peak" in head, f"a tap near a track opens its sheet (state {state}, {head!r}, {page.evaluate('location.hash')}, {x:.0f},{y:.0f}, z{page.evaluate('__map.getZoom()')})")
+    box = page.locator("#panel .acts").bounding_box()
+    ok(box is not None and box["y"] + box["height"] < 900, "the track's actions are on screen without scrolling")
+    page.go_back()
+    page.wait_for_timeout(600)
+    ok(page.evaluate("document.getElementById('sheet').dataset.state") == "peek", "Back closes the track")
 
     # download a few packs through the dialog
     page.click("#offbtn")
@@ -104,8 +121,9 @@ with sync_playwright() as p:
     page.screenshot(path=f"{args.shots}/check-where.png")
 
     # GPX offline
+    page.click("[data-view=tracks]")
     with page.expect_download() as d:
-        page.click("#gpxall")
+        page.click("#v-tracks [data-gpxall]")
     path = d.value.path()
     body = pathlib.Path(path).read_text()
     ok(body.count("<trk>") >= 50 and "<wpt" in body, f"GPX of all tracks: {body.count('<trk>')} tracks")
