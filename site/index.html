@@ -15,286 +15,376 @@
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="vendor/leaflet.min.css">
 <style>
-:root{--check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");color-scheme:light dark;--bg:#ffffff;--ink:#10201c;--mut:#4b5e57;--deep:#0e3b32;--deep-ink:#eaf4ef;--tus:#c9a227;--ice:#0b6f99;--red:#c63b22;--card:#f1f5f3;--line:#d5e0db;--sea:#cfe6ef;--shadow:0 2px 10px #0003;--peek:150px;--tabh:58px}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1714;--ink:#e6efe9;--mut:#a7bab1;--tus:#d8b23a;--ice:#5cc8f2;--red:#ff7a5c;--card:#13251f;--line:#26443c;--sea:#0d2530;--shadow:0 2px 12px #0008}}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* ---------- tokens ---------- */
+:root{
+  color-scheme:light dark;
+  --bg:#f4f6f4;--surface:#ffffff;--card:#f0f4f2;--card-2:#e6ece9;--line:#d8e2dd;--ink:#11201c;--mut:#566962;
+  --brand:#0e3b32;--brand-2:#175446;--brand-ink:#eef6f2;--accent:#c9a227;--accent-ink:#231a00;--link:#0b6f99;
+  --ok:#1b8a4c;--warn:#c76a12;--bad:#c0331d;--gem:#7b4bd6;--cold:#2f80c2;--sea:#cfe6ef;
+  --r-sm:8px;--r:12px;--r-lg:20px;
+  --sh-1:0 1px 2px rgb(0 0 0/.08),0 2px 8px rgb(0 0 0/.08);
+  --sh-2:0 2px 6px rgb(0 0 0/.12),0 8px 24px rgb(0 0 0/.14);
+  --peek:158px;--tabh:60px;--safe-t:env(safe-area-inset-top);--safe-b:env(safe-area-inset-bottom);
+  --check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#08130f;--surface:#0f1d18;--card:#152821;--card-2:#1b3329;--line:#264238;--ink:#e7f0eb;--mut:#a3b8af;
+  --brand:#123f34;--brand-2:#1d5a4a;--accent:#d8b23a;--link:#62c9f2;--ok:#3cc47a;--warn:#f0a14a;--bad:#ff7a5c;--gem:#b08cf0;--cold:#7cb8ec;--sea:#0d2530;
+  --sh-1:0 1px 2px rgb(0 0 0/.4),0 2px 8px rgb(0 0 0/.35);--sh-2:0 2px 6px rgb(0 0 0/.5),0 10px 28px rgb(0 0 0/.5)}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;
+  --bg:#08130f;--surface:#0f1d18;--card:#152821;--card-2:#1b3329;--line:#264238;--ink:#e7f0eb;--mut:#a3b8af;
+  --brand:#123f34;--brand-2:#1d5a4a;--accent:#d8b23a;--link:#62c9f2;--ok:#3cc47a;--warn:#f0a14a;--bad:#ff7a5c;--gem:#b08cf0;--cold:#7cb8ec;--sea:#0d2530;
+  --sh-1:0 1px 2px rgb(0 0 0/.4),0 2px 8px rgb(0 0 0/.35);--sh-2:0 2px 6px rgb(0 0 0/.5),0 10px 28px rgb(0 0 0/.5)}
+
+/* ---------- base ---------- */
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Rubik,Assistant,sans-serif;line-height:1.1;margin:0}
-h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:12px}
-a{color:var(--ice)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0}
-.bar .lbl{font-weight:700;color:var(--mut);font-size:14px;margin-inline-end:4px}
-.chip{font:600 15px Assistant,sans-serif;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.chip[aria-pressed=true]{background:var(--deep);color:var(--deep-ink);border-color:var(--deep)}
-.chip[aria-pressed=true]::before{content:'';display:inline-block;width:14px;height:14px;margin-inline-end:5px;vertical-align:-2px;background:currentColor;-webkit-mask:var(--check) center/contain no-repeat;mask:var(--check) center/contain no-repeat}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:#2c8a6f;border-color:#5cc3a0;color:#fff}}
-:root[data-theme=dark] .chip[aria-pressed=true]{background:#2c8a6f;border-color:#5cc3a0;color:#fff}
-button:disabled{opacity:.45;cursor:not-allowed}
-@media(pointer:coarse){.chip,.btn{min-height:44px}.btn.sm{min-height:38px}.leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important}}
-.chip:focus-visible,button:focus-visible,a:focus-visible,tr:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
-.sub{color:var(--mut);font-size:14px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.tag{font-size:13px;font-weight:700;padding:2px 9px;border-radius:6px;background:var(--card);border:1px solid var(--line)}
-.tag.x1{background:var(--tus);color:#1d1500;border-color:var(--tus)}.tag.x2{background:#b8321a;color:#fff;border-color:#b8321a}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
-.stats div{background:var(--card);border-radius:8px;padding:8px}
-.stats b{display:block;font:800 20px Rubik,sans-serif}
-.stats span{font-size:13px;color:var(--mut)}
-.en{direction:ltr;text-align:left;font-size:14px;color:var(--mut);border-inline-start:3px solid var(--line);padding-inline-start:10px;margin:10px 0}
-.pts{display:grid;gap:6px;margin:10px 0}
-.pt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
-.pt .dot{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0006}
-.pt code{direction:ltr;font-size:13px}
-.btn{font:600 14px Assistant,sans-serif;min-height:36px;padding:4px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-.list{display:grid;gap:4px;margin:6px 0 12px}
-.list button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:var(--card);font-size:15px}
-.list button:hover,.list button:focus-visible{outline:2px solid var(--ice)}
-.list small{color:var(--mut)}
-.k{font-weight:700;font-size:14px;color:var(--mut);margin:14px 0 4px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);padding:8px 0}
-.legend .ic{width:16px;height:16px}
-.legend i{outline:1px solid #fff8;display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-inline-end:6px}
-.plan{display:grid;gap:6px}
-.step{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;align-items:start;padding:10px;border-radius:10px;background:var(--card);cursor:pointer;border:0;text-align:start;font:inherit;color:inherit}
-.step:hover{outline:2px solid var(--ice)}
-.step .days{font:800 16px Rubik,sans-serif}
-.step .days small{display:block;font:600 13px Assistant,sans-serif;color:var(--mut)}
-.step.north{border-inline-start:6px solid var(--tus)}.step.core{border-inline-start:6px solid var(--deep)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .step.core{border-inline-start-color:#3fa58a}}:root[data-theme=dark] .step.core{border-inline-start-color:#3fa58a}
-.step.off{opacity:.4}
-.step h3{font-size:18px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
-th{font-size:13px;color:var(--mut);cursor:pointer;white-space:nowrap}
-td.n{direction:ltr;text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
-td.nm{direction:ltr;text-align:right;font-weight:700}
-tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
-.box{background:var(--card);border-radius:10px;padding:16px}
-.box h3{font-size:20px;margin-bottom:8px}
-.box ul{margin:0;padding-inline-start:20px}.box li{margin-bottom:6px}
-.verdict{background:var(--deep);color:var(--deep-ink);border-radius:10px;padding:16px;margin-bottom:14px}
-.verdict b{color:var(--tus)}
-.cmp{display:grid;gap:8px;margin:10px 0}
-.cmp .row{display:grid;grid-template-columns:10em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
-.cmp .track{background:var(--card);border-radius:6px;height:26px;position:relative}
-.cmp .fill{position:absolute;inset-block:0;inset-inline-start:0;border-radius:6px;display:flex;align-items:center;padding-inline:8px;font-weight:700;font-size:13px;color:#fff;white-space:nowrap}
-.src{font-size:13px;color:var(--mut)}
-.src a{color:var(--mut)}
-.leaflet-container{font:14px Assistant,sans-serif}
-.pin{display:grid;place-content:center;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px #0008;font:700 11px Assistant,sans-serif;color:#fff}
-.emo{font-size:20px;line-height:1;filter:drop-shadow(0 1px 1px #0009)}
-.gem{font-size:22px;filter:drop-shadow(0 0 3px #7b4bd6) drop-shadow(0 1px 1px #0009)}
-.tag.gemt{background:#7b4bd6;color:#fff;border-color:#7b4bd6}
-.tent{width:12px;height:12px;background:#7a5a2f;border:2px solid #fff;transform:rotate(45deg);box-shadow:0 1px 3px #0008}
-.lname{background:var(--bg);color:var(--ink);border:0;box-shadow:0 1px 4px #0005;font-weight:700}
-.chip.act{background:var(--tus);color:#1d1500;border-color:var(--tus)}
-.chip[hidden]{display:none}
-.banner{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--deep);color:var(--deep-ink);border-radius:10px;padding:10px 14px;margin:8px 0}
-.banner[hidden]{display:none}
-.banner .btn{background:var(--tus);color:#1d1500;border-color:var(--tus)}
-dialog{border:0;border-radius:14px;padding:0;max-width:min(560px,calc(100vw - 32px));width:100%;background:var(--bg);color:var(--ink);box-shadow:0 10px 40px #0007}
-dialog::backdrop{background:#0008}
-.dlg{padding:18px;display:grid;gap:10px}
-.dlg h2{font-size:24px;margin:0}
-.dlg .x{position:absolute;inset-inline-end:10px;top:10px}
-.packs{display:grid;gap:4px;max-height:42vh;overflow:auto}
-.pack{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:var(--card);font-size:14px}
-.pack .ok{color:#1f9d55;font-weight:800}
-progress{width:100%;height:12px;accent-color:var(--ice)}
-.warns{display:grid;gap:4px;font-size:14px;margin:6px 0}
-.me{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px #1a73e866,0 1px 4px #0008}
-.prog{background:var(--card);border-radius:8px;padding:8px;margin:8px 0}
-.prog .bar2{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px;direction:ltr}
-.prog .bar2 i{display:block;height:100%;background:var(--ice)}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:600}.stack td:empty{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* ---- app shell ---- */
-html{height:100%}
-body{min-height:100%;display:flex;flex-direction:column}
+html{height:100%;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,system-ui,sans-serif;overflow-x:clip}
 body.mapmode{height:100dvh;overflow:hidden}
-header.top{position:sticky;top:0;z-index:1100;background:var(--deep);color:var(--deep-ink);padding-top:env(safe-area-inset-top)}
-.tb{display:flex;align-items:center;gap:8px;padding:6px 16px;max-width:1400px;margin:0 auto;min-height:48px}
-.tb h1{font-size:19px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ib{position:relative;font:700 15px Assistant,sans-serif;min-height:40px;min-width:40px;padding:4px 10px;border-radius:999px;border:1.5px solid #ffffff40;background:#ffffff14;color:inherit;cursor:pointer}
-.ib.act{background:var(--tus);color:#1d1500;border-color:var(--tus)}
-.ib[hidden],.net[hidden]{display:none}
-.ib .dot{position:absolute;top:4px;inset-inline-end:4px;width:9px;height:9px;border-radius:50%;background:var(--tus);box-shadow:0 0 0 2px var(--deep)}
-.net{font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;background:#b8321a;color:#fff}
-.tabs{display:flex;max-width:1400px;margin:0 auto;padding:0 8px}
-.tabs a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 4px 9px;color:inherit;text-decoration:none;font-weight:700;font-size:15px;border-bottom:3px solid transparent;opacity:.78}
-.tabs a[aria-current=page]{border-bottom-color:var(--tus);opacity:1}
-.tabs a:focus-visible{outline:3px solid var(--tus);outline-offset:-3px}
+h1,h2,h3{font-family:Rubik,Assistant,sans-serif;line-height:1.15;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(22px,3vw,28px)}
+h3{font-size:18px}
+a{color:var(--link);text-underline-offset:2px}
+p{margin:8px 0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+[hidden]{display:none!important}
+.sub{color:var(--mut);font-size:14px}
+.src{font-size:13px;color:var(--mut)}.src a{color:inherit}
+.note{font-size:16px;margin:12px 0}
+.k{font-weight:700;font-size:13px;letter-spacing:.02em;color:var(--mut);margin:18px 0 8px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+
+/* ---------- icons ---------- */
+.ic{width:1.25em;height:1.25em;flex:none;display:inline-block;vertical-align:-.25em}
+.ic.ok{color:var(--ok)}.ic.alt{color:var(--mut)}.ic.warn{color:var(--warn)}.ic.bad{color:var(--bad)}.ic.gemc{color:var(--gem)}.ic.cold{color:var(--cold)}.ic.wet{color:var(--link)}
+.lh{display:flex;align-items:center;gap:10px}
+.lh>.ic{width:26px;height:26px;padding:4px;border-radius:8px;background:var(--card-2);color:var(--brand-2);box-sizing:content-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lh>.ic{color:var(--accent)}}
+:root[data-theme=dark] .lh>.ic{color:var(--accent)}
+
+/* ---------- buttons, chips, tags ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px/1.2 Assistant,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{background:var(--card)}
+.btn:active{transform:scale(.98)}
+.btn .ic{width:18px;height:18px;vertical-align:0}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.btn.pri:hover{background:var(--brand-2)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{background:#2c8a6f;border-color:#2c8a6f;color:#fff}}
+:root[data-theme=dark] .btn.pri{background:#2c8a6f;border-color:#2c8a6f;color:#fff}
+.btn.acc{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px;border-radius:var(--r-sm);gap:6px}
+.btn.sm .ic{width:15px;height:15px}
+.btn.icon{width:40px;min-height:40px;padding:0;border-radius:50%}
+.btn.icon .ic{width:20px;height:20px}
+.btn.ghost{background:transparent;border-color:transparent}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px/1 Assistant,sans-serif;cursor:pointer;white-space:nowrap}
+.chip .ic{width:16px;height:16px;vertical-align:0}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.chip[aria-pressed=true]::before{content:'';width:14px;height:14px;background:currentColor;-webkit-mask:var(--check) center/contain no-repeat;mask:var(--check) center/contain no-repeat}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:#2c8a6f;border-color:#2c8a6f;color:#fff}}
+:root[data-theme=dark] .chip[aria-pressed=true]{background:#2c8a6f;border-color:#2c8a6f;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tag{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.tag .ic{width:14px;height:14px;vertical-align:0}
+.tag.x1{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tag.x2{background:#b8321a;border-color:#b8321a;color:#fff}
+.tag.gemt{background:var(--gem);border-color:var(--gem);color:#fff}
+@media(pointer:coarse){.btn{min-height:44px}.btn.sm{min-height:38px}.chip{min-height:42px}.btn.icon{width:44px;min-height:44px}}
+
+/* ---------- navigation ---------- */
+.tabs{display:flex;align-items:stretch;gap:4px;background:var(--brand);color:var(--brand-ink);padding:0 12px;z-index:1100}
+.tabs .brand{display:flex;align-items:center;gap:8px;font:800 17px Rubik,sans-serif;margin-inline-end:auto;padding:0 6px;white-space:nowrap}
+.tabs .brand .ic{width:24px;height:24px;color:var(--accent)}
+.tabs a{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;min-height:52px;color:inherit;text-decoration:none;font-weight:700;font-size:15px;opacity:.72;border-bottom:3px solid transparent;transition:opacity .15s}
+.tabs a .ic{width:20px;height:20px}
+.tabs a:hover{opacity:1}
+.tabs a[aria-current=page]{opacity:1;border-bottom-color:var(--accent)}
+.tabs a:focus-visible{outline-offset:-4px;outline-color:var(--accent)}
 main{flex:1;min-height:0;display:flex;flex-direction:column}
-.view[hidden]{display:none!important}
-.view.page{padding:18px 0 40px}
-.view.page section{padding:26px 0 6px}
-.view.page section:first-child{padding-top:4px}
-.banner{margin:0;border-radius:0;justify-content:center;padding:8px 16px;font-size:14px}
-.banner .x2{background:none;border:0;color:inherit;font-size:20px;cursor:pointer;min-width:40px;min-height:40px}
-/* map view */
+.view.page{padding:20px 0 48px}
+.view.page section{padding:28px 0 4px}
+.view.page section:first-child{padding-top:8px}
+.view.page h2{margin-bottom:14px}
+
+/* status pill and toast */
+.netpill{position:fixed;z-index:1200;inset-inline-start:50%;translate:50% 0;top:calc(var(--safe-t) + 10px);display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#b8321a;color:#fff;font-weight:800;font-size:13px;box-shadow:var(--sh-1)}
+.netpill .ic{width:15px;height:15px}
+body.mapmode .netpill{top:calc(var(--safe-t) + 70px)}
+.toast{position:fixed;z-index:1300;inset-inline:16px;bottom:16px;margin:0 auto;max-width:440px;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:var(--r);background:var(--brand);color:var(--brand-ink);box-shadow:var(--sh-2);font-weight:600}
+.toast span{flex:1}
+
+/* ---------- map view ---------- */
 #v-map{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 420px;position:relative}
 .mapwrap{position:relative;min-height:0;z-index:0}
 #map{position:absolute;inset:0;background:var(--sea);direction:ltr}
-.sheet{background:var(--bg);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;min-height:0;z-index:900}
-#panel{overflow:auto;padding:0 18px 24px;flex:1;overscroll-behavior:contain}
-.grab{display:none}
-.ph{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:flex-start;gap:10px;padding:14px 0 10px;margin-bottom:2px}
-.ph>div{flex:1}
-.ph h3{font-size:22px;line-height:1.15;text-align:start;unicode-bidi:plaintext}
-.ph .x{flex:none;width:40px;height:40px;justify-content:center;padding:0;font-size:16px}
-.msearch{position:absolute;top:10px;inset-inline-start:10px;width:min(420px,calc(100% - 76px));z-index:1000}
-.msearch input{width:100%;font:600 16px Assistant,sans-serif;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);box-shadow:var(--shadow)}
-.msearch input:focus{outline:3px solid var(--ice);outline-offset:0}
-.qres{margin-top:6px;background:var(--bg);border-radius:12px;box-shadow:var(--shadow);border:1px solid var(--line);max-height:min(60vh,420px);overflow:auto}
-.qres[hidden]{display:none}
-.qres button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;width:100%;padding:9px 12px;border-bottom:1px solid var(--line)}
-.qres button:hover,.qres button:focus-visible{background:var(--card)}
-.qres b{display:block;font-size:15px;text-align:start}
-.qres small{display:block;color:var(--mut);font-size:13px}
-.qi{font-size:20px;width:26px;text-align:center}
-.mbtns{position:absolute;top:10px;inset-inline-end:10px;display:grid;gap:8px;z-index:1000}
-.fab{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);box-shadow:var(--shadow);font-size:21px;cursor:pointer;display:grid;place-items:center}
-.fab:focus-visible{outline:3px solid var(--ice)}
-.fab.busy{animation:pulse 1s infinite}
-@keyframes pulse{50%{opacity:.45}}
-.layers{position:absolute;top:66px;inset-inline-end:64px;z-index:1001;background:var(--bg);color:var(--ink);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--line);padding:12px 14px;width:min(330px,calc(100% - 84px));max-height:calc(100% - 80px);overflow:auto}
-.layers[hidden]{display:none}
-.layers .k:first-child{margin-top:0}
-.layers .chips{display:flex;flex-wrap:wrap;gap:6px}
-.layers .chip{min-height:36px;font-size:14px;padding:4px 12px}
-.layers label{display:flex;gap:8px;align-items:center;min-height:34px;font-weight:600}
-.legend{display:grid;gap:4px;font-size:14px;padding:4px 0}
 .leaflet-container{font:14px Assistant,sans-serif}
-.leaflet-control-attribution{font-size:11px}
-.hitw{width:100%;height:100%;display:grid;place-items:center}
-.lowz .emo{font-size:13px}.lowz .gem{font-size:14px}path.leaflet-interactive:focus{outline:none}
-.ic{width:1.2em;height:1.2em;vertical-align:-.22em;flex:none;display:inline-block}
-.ic.ok{color:#1f9d55}.ic.alt{color:var(--mut)}.ic.warn{color:#d9822b}.ic.bad{color:#c63b22}.ic.gemc{color:#7b4bd6}.ic.cold{color:#2f80c2}.ic.wet{color:var(--ice)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ic.gemc{color:#b08cf0}}
-.mk{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0b6f99;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px #0008}
-.mk .ic{width:17px;height:17px}
-.mk.gem{background:#7b4bd6}.mk.camp{background:#7a5a2f;width:24px;height:24px}.mk.camp .ic{width:14px;height:14px}
-.lowz .mk{transform:scale(.66)}
-.lh{display:inline-flex;align-items:center;gap:8px}
-.lh .ic{width:1em;height:1em;color:var(--ice)}
-.tb h1 .ic{width:24px;height:24px;color:var(--tus);margin-inline-end:4px;vertical-align:-5px}
-.tabs .ic{width:22px;height:22px}
+.leaflet-control-attribution{font-size:11px;border-radius:6px 0 0 0}
+.leaflet-bar{border:0!important;box-shadow:var(--sh-1)!important;border-radius:var(--r)!important;overflow:hidden}
+.leaflet-bar a{width:42px!important;height:42px!important;line-height:42px!important;background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.lname{background:var(--surface);color:var(--ink);border:0;border-radius:8px;box-shadow:var(--sh-1);font-weight:700;padding:4px 10px}
+.lname::before{display:none}
+path.leaflet-interactive:focus{outline:none}
+.msearch{position:absolute;top:calc(var(--safe-t) + 12px);inset-inline-start:12px;width:min(420px,calc(100% - 82px));z-index:1000}
+.sinput{position:relative}
+.sinput>.ic{position:absolute;inset-inline-start:14px;top:50%;translate:0 -50%;width:19px;height:19px;color:var(--mut);pointer-events:none}
+.sinput input{width:100%;height:48px;padding:0 16px;padding-inline-start:42px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 16px Assistant,sans-serif;box-shadow:var(--sh-1);-webkit-appearance:none;appearance:none}
+.sinput input::placeholder{color:var(--mut);font-weight:500}
+.sinput input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.qx{position:absolute;inset-inline-end:6px;top:50%;translate:0 -50%;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:0;background:var(--card);color:var(--mut);cursor:pointer;padding:0}
+.qx .ic{width:18px;height:18px}
+.sinput input:focus{outline:none;border-color:var(--link);box-shadow:0 0 0 3px color-mix(in srgb,var(--link) 30%,transparent),var(--sh-1)}
+.qres{margin-top:8px;background:var(--surface);border-radius:var(--r);box-shadow:var(--sh-2);border:1px solid var(--line);max-height:min(60vh,440px);overflow:auto}
+.qres button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;width:100%;padding:10px 14px;border-bottom:1px solid var(--line)}
+.qres button:last-child{border-bottom:0}
+.qres button:hover,.qres button:focus-visible{background:var(--card)}
+.qres button>span:last-child{flex:1;text-align:right}
+.qres b{display:block;font-size:15px;text-align:right;line-height:1.3}
+.qres small{display:block;color:var(--mut);font-size:13px;text-align:right}
+.qi{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--card-2);color:var(--brand-2)}
+.qi .ic{width:18px;height:18px}
+.mbtns{position:absolute;top:calc(var(--safe-t) + 12px);inset-inline-end:12px;display:grid;gap:10px;z-index:1000}
+.fab{position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:var(--sh-1);cursor:pointer;padding:0;transition:transform .1s}
+.fab:active{transform:scale(.94)}
 .fab .ic{width:22px;height:22px}
-.ib .ic{width:20px;height:20px;vertical-align:-5px}
-.btn .ic,.chip .ic{margin-inline-end:5px}
-.sinput{position:relative}.sinput>.ic{position:absolute;inset-inline-start:12px;top:50%;translate:0 -50%;color:var(--mut);pointer-events:none;width:18px;height:18px}
-.msearch .sinput input{padding-inline-start:38px}
-.filters .sinput{grid-column:1/-1}.filters .sinput input{padding-inline-start:38px}
-.qi{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--ink)}.qi .ic{width:17px;height:17px}
-.wx .wi{width:26px;height:26px;color:var(--ink)}
-.wx .wi.sun{color:#e0a100}
-.wx span .ic{width:13px;height:13px;vertical-align:-2px;margin-inline-end:2px}
-.warns .ic{margin-inline-end:4px}
-.mapnote{position:absolute;top:66px;inset-inline-start:10px;z-index:1000;background:#b8321a;color:#fff;font-weight:700;font-size:14px;padding:6px 12px;border-radius:10px;box-shadow:var(--shadow);max-width:calc(100% - 84px)}
-.mapnote[hidden]{display:none}
-.stale{background:#fff3cd;color:#5c4400;border-radius:8px;padding:6px 10px;font-weight:700;font-size:14px;margin:6px 0}
-.stats b.tm{font-size:15px;line-height:1.25}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.acts .btn{min-height:44px;font-size:15px;padding:6px 14px}
-.btn.pri{background:var(--deep);color:var(--deep-ink);border-color:var(--deep)}
-.btn.sm{min-height:34px;font-size:13px;padding:2px 10px}
-.btn.x{font-size:16px}
-.note{font-size:16px;margin:10px 0}
-.quick{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
-.quick .btn{min-height:42px;font-size:15px}
-details{margin:10px 0}
-summary{cursor:pointer;font-weight:700;color:var(--mut);min-height:36px;display:flex;align-items:center}
-.profw{margin:8px 0 6px;touch-action:none}
-.prof{width:100%;height:96px;display:block;cursor:crosshair;background:var(--card);border-radius:8px}
-.profl{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);margin-top:3px}
+.fab[aria-expanded=true]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.fab.busy .ic{animation:pulse 1s infinite}
+.fab .dot{position:absolute;top:3px;inset-inline-end:3px;width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--surface)}
+@keyframes pulse{50%{opacity:.35}}
+.layers{position:absolute;top:calc(var(--safe-t) + 12px);inset-inline-end:72px;z-index:1001;background:var(--surface);color:var(--ink);border-radius:var(--r-lg);box-shadow:var(--sh-2);border:1px solid var(--line);padding:14px 16px;width:min(340px,calc(100% - 96px));max-height:calc(100% - 40px);overflow:auto}
+.layers .k:first-child{margin-top:0}
+.layers label{display:flex;gap:10px;align-items:center;min-height:38px;font-weight:600}
+.layers input[type=radio]{width:18px;height:18px;accent-color:var(--brand-2);margin:0}
+.legend{display:grid;gap:6px;font-size:14px;color:var(--mut)}
+.legend .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px}
+.legend .dotc{width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgb(0 0 0/.3)}
+.mapnote{position:absolute;top:calc(var(--safe-t) + 70px);inset-inline-start:12px;z-index:1000;display:flex;align-items:center;gap:8px;background:#b8321a;color:#fff;font-weight:700;font-size:14px;padding:8px 14px;border-radius:var(--r);box-shadow:var(--sh-1);max-width:calc(100% - 90px)}
+
+/* markers */
+.hitw{width:100%;height:100%;display:grid;place-items:center}
+.mk{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0b6f99;color:#fff;border:2px solid #fff;box-shadow:0 1px 3px rgb(0 0 0/.45);transition:transform .15s}
+.mk .ic{width:16px;height:16px;vertical-align:0}
+.mk.gem{background:var(--gem)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mk.gem{background:#7b4bd6}}
+.mk.camp{background:#7a5a2f;width:24px;height:24px}.mk.camp .ic{width:13px;height:13px}
+.mk.inl{display:inline-grid;width:24px;height:24px;vertical-align:middle}.mk.inl .ic{width:13px;height:13px}
+.lowz .mk{transform:scale(.68)}
+.pin{border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgb(0 0 0/.5)}
+.me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgb(26 115 232/.22),0 1px 4px rgb(0 0 0/.5)}
+
+/* ---------- sheet ---------- */
+.sheet{position:relative;background:var(--surface);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;min-height:0;z-index:900}
+#panel{overflow:auto;padding:0 20px 28px;flex:1;overscroll-behavior:contain}
+.grab{display:none}
+.ph{position:sticky;top:0;z-index:2;background:var(--surface);display:flex;align-items:center;gap:12px;padding:16px 20px 12px;margin:0 -20px;border-bottom:1px solid transparent;transition:border-color .15s}
+.ph.stuck{border-bottom-color:var(--line)}
+.ph>div{flex:1}
+.ph .sub{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ph h3{font-size:22px;line-height:1.2;text-align:start;unicode-bidi:plaintext;margin-top:2px;display:flex;align-items:center;gap:8px}
+.ph h3 .ic{width:22px;height:22px}
+.ph h3 .mk{flex:none}
+.ph .btn.icon{flex:none;background:var(--card);border-color:transparent}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 4px}
+.quick .btn{flex-direction:column;gap:4px;min-height:64px;padding:8px 4px;font-size:13px;white-space:normal;text-align:center;line-height:1.2;background:var(--card);border-color:transparent}
+.quick .btn .ic{width:22px;height:22px;color:var(--brand-2)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .quick .btn .ic{color:var(--accent)}}
+:root[data-theme=dark] .quick .btn .ic{color:var(--accent)}
+.offhint{display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:10px 12px;border-radius:var(--r);background:color-mix(in srgb,var(--accent) 16%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.offhint>.ic{width:22px;height:22px;color:var(--warn)}
+.offhint span{flex:1;font-size:14px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.stats div{background:var(--card);border-radius:var(--r);padding:10px 12px}
+.stats b{display:block;font:800 20px/1.15 Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.stats b.tm{font-size:15px;line-height:1.3}
+.stats span{font-size:12px;color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.acts .pri{flex:1 1 100%}
+.acts .btn:not(.pri){flex:1 1 0}
+.list{display:grid;gap:6px;margin:0 0 8px}
+.list button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:8px 14px;border-radius:var(--r);background:var(--card);font-size:15px;transition:background .15s}
+.list button:hover{background:var(--card-2)}
+.list button:focus-visible{outline:3px solid var(--link)}
+.list button>span:first-child{display:flex;align-items:center;gap:8px;text-align:start}
+.list button>span .ic{width:18px;height:18px}
+.list small{color:var(--mut);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;margin:6px 0}
+.pt .dot{width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgb(0 0 0/.3)}
+.pt code{direction:ltr;font-size:13px;background:var(--card);padding:6px 10px;border-radius:var(--r-sm);font-variant-numeric:tabular-nums}
+.pt b{min-width:3.2em}
+.pta{display:inline-flex;gap:6px}
+.btn.sm.icon{width:36px;min-height:36px;border-radius:var(--r-sm)}
+.btn.sm.icon .ic{width:17px;height:17px}
+.en{direction:ltr;text-align:left;font-size:14px;color:var(--mut);border-inline-start:3px solid var(--line);padding-inline-start:10px;margin:10px 0}
+details{margin:12px 0}
+summary{cursor:pointer;font:700 15px Assistant,sans-serif;color:var(--mut);min-height:40px;display:flex;align-items:center;gap:6px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary .ic{width:18px;height:18px;transition:transform .15s}
+details[open] summary .ic{transform:rotate(-90deg)}
+.profw{margin:10px 0 6px;touch-action:none}
+.prof{width:100%;height:100px;display:block;cursor:crosshair;background:var(--card);border-radius:var(--r)}
+.profl{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);margin-top:4px}
 .profl #profv{color:var(--ink);font-weight:700;text-align:center}
-.wxs{overflow-x:auto;margin:8px -2px}
-.wx{display:grid;grid-template-columns:repeat(7,minmax(58px,1fr));gap:4px;min-width:min-content}
-.wx div{background:var(--card);border-radius:8px;padding:6px 2px;text-align:center;font-size:13px;line-height:1.35;display:flex;flex-direction:column;align-items:center}
-.wx b{font-size:20px;line-height:1.2}
-.wx .t{font-weight:800;font-size:16px}.wx .t small{font-weight:600;color:var(--mut)}
-.wx .hi{font-size:11px;color:var(--mut)}
-.wx .wet{color:var(--ice);font-weight:800}
-.wx .warn{box-shadow:inset 0 0 0 2px var(--red)}
-.list button{min-height:44px;align-items:center}
-.list button span[dir=ltr]{text-align:start}
-.step{width:100%}
-.step h3{text-align:start}
-.step .more{display:block;color:var(--ice);font-weight:700;margin-top:4px}
-.step:disabled{cursor:default}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;background:var(--deep);color:var(--deep-ink);border-radius:12px;padding:14px 16px;margin:12px 0}
-.figs b{display:block;font:800 26px/1.1 Rubik,sans-serif;color:var(--tus)}
+.prog{background:var(--card);border-radius:var(--r);padding:12px;margin:10px 0}
+.prog .bar2{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px;direction:ltr}
+.prog .bar2 i{display:block;height:100%;background:var(--link)}
+.stale{display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--warn) 14%,var(--surface));color:var(--ink);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);border-radius:var(--r-sm);padding:8px 12px;font-weight:600;font-size:14px;margin:8px 0}
+.stale .ic{width:18px;height:18px}
+/* weather */
+.wxs{overflow-x:auto;margin:6px -4px;padding:2px 4px 6px;scrollbar-width:thin}
+.wx{display:grid;grid-template-columns:repeat(7,minmax(60px,1fr));gap:6px;min-width:min-content}
+.wx>div{background:var(--card);border-radius:var(--r);padding:8px 4px;text-align:center;font-size:13px;line-height:1.3;display:flex;flex-direction:column;align-items:center;gap:3px}
+.wx .d{font-weight:700;font-size:12px;color:var(--mut)}
+.wx .wi{width:28px;height:28px;color:var(--ink);vertical-align:0}
+.wx .wi.sun{color:#e0a100}
+.wx .t{font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}.wx .t small{font-weight:600;color:var(--mut);font-size:13px}
+.wx .hi,.wx .m{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.wx .m .ic,.wx .hi .ic{width:13px;height:13px;vertical-align:0}
+.wx .m.wet{color:var(--link);font-weight:800}
+.wx .warn{box-shadow:inset 0 0 0 2px var(--bad)}
+.wxkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut)}
+.wxkey span{display:inline-flex;align-items:center;gap:4px}.wxkey .ic{width:14px;height:14px}
+.warns{display:grid;gap:6px;font-size:14px;margin:8px 0}
+.warns div{display:flex;align-items:flex-start;gap:8px}
+.warns .ic{width:18px;height:18px;margin-top:1px}
+
+/* ---------- pages ---------- */
+.seg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:var(--brand-ink);border-radius:var(--r-lg);padding:18px 20px;margin:16px 0;box-shadow:var(--sh-1)}
+.figs b{display:block;font:800 26px/1.1 Rubik,sans-serif;color:var(--accent);font-variant-numeric:tabular-nums}
 .figs span{font-size:13px;opacity:.9}
-.seg{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
-.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
-.filters input,.filters select{font:600 15px Assistant,sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
-.offcard{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{content:' ▼'}
-@media(max-width:900px){
-  .tb h1{font-size:17px}
-  .tabs{position:fixed;bottom:0;left:0;right:0;z-index:1100;max-width:none;background:var(--deep);padding:0 0 env(safe-area-inset-bottom);box-shadow:0 -2px 12px #0005}
-  .tabs a{flex-direction:column;gap:0;font-size:12px;padding:6px 2px 7px;border-bottom:0;border-top:3px solid transparent;min-height:var(--tabh)}
-  .tabs a span{font-size:20px;line-height:1.2}
-  .tabs a[aria-current=page]{border-top-color:var(--tus)}
-  main{padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom))}
-  #v-map{display:block}
-  .mapwrap{position:absolute;inset:0}
-  .sheet{position:absolute;left:0;right:0;bottom:0;height:var(--peek);border:0;border-radius:18px 18px 0 0;box-shadow:0 -4px 22px #0006;transition:height .22s ease}
-  .sheet.drag{transition:none}
-  .sheet[data-state=half]{height:52%}
-  .sheet[data-state=full]{height:calc(100% - 62px)}
-  .grab{display:grid;place-items:center;width:100%;height:26px;border:0;background:none;cursor:grab;touch-action:none;flex:none}
-  .grab i{width:44px;height:5px;border-radius:3px;background:var(--line)}
-  #panel{padding:0 16px 20px}
-  .ph{padding-top:2px}
-  .ph h3{font-size:20px}
-  .leaflet-bottom{bottom:calc(var(--peek) - 6px)}
-  .msearch{width:calc(100% - 76px)}
-  .filters{grid-template-columns:1fr 1fr}
-  .filters input{grid-column:1/-1}
-  .step{grid-template-columns:4.6em minmax(0,1fr)}
-}
+.plan{display:grid;gap:8px}
+.step{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:14px;align-items:start;padding:14px 16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);border-inline-start:6px solid var(--brand);box-shadow:var(--sh-1);transition:transform .1s}
+.step:active{transform:scale(.99)}
+.step:focus-visible{outline:3px solid var(--link)}
+.step.north{border-inline-start-color:var(--accent)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .step.core{border-inline-start-color:#3fa58a}}
+:root[data-theme=dark] .step.core{border-inline-start-color:#3fa58a}
+.step.off{opacity:.45;cursor:default}
+.step .days{font:800 18px/1.2 Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.step .days small{display:block;font:600 13px Assistant,sans-serif;color:var(--mut);margin-top:2px}
+.step h3{text-align:start;margin-bottom:4px}
+.step .more{display:inline-flex;align-items:center;gap:4px;color:var(--link);font-weight:700;font-size:14px;margin-top:6px}
+.step .more .ic{width:16px;height:16px}
+#gemlist{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.filters select{height:48px;padding:0 12px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px Assistant,sans-serif;width:100%}
+.filters .sinput input{box-shadow:none;border-radius:var(--r)}
 .tcards{display:none}
-.tcard{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border-radius:10px;background:var(--card);width:100%}
-.tcard:focus-visible{outline:3px solid var(--ice)}
-.tcard b{font-size:16px;text-align:start}
+.tcard{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:14px 16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-1);width:100%}
+.tcard:focus-visible{outline:3px solid var(--link)}
+.tcard b{font-size:16px;text-align:start;display:flex;align-items:center;gap:6px}
+.tcard b .ic{width:17px;height:17px}
 .tcard .tag{align-self:start}
 .tcard small{grid-column:1/-1;color:var(--mut);font-size:13px}
 .tcard .num{grid-column:1/-1;font-size:14px;font-variant-numeric:tabular-nums}
-@media(max-width:700px){#tblwrap{display:none}.tcards{display:grid;gap:6px}}
-@media(max-width:600px){.stack tr{background:var(--card);border-radius:10px;padding:10px 12px!important;margin-bottom:8px}.stack td{direction:rtl!important;text-align:start!important}.stack tbody{display:grid}}
-@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.banner{flex-wrap:nowrap;justify-content:space-between;text-align:start;gap:8px;padding:6px 8px 6px 12px}.banner .btn{flex:none}.acts .btn{flex:1 1 auto;justify-content:center}}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--surface);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh-1)}
+th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-size:13px;color:var(--mut);cursor:pointer;white-space:nowrap;background:var(--card)}
+th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{content:' ▼'}
+td.n{direction:ltr;text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.nm{direction:ltr;text-align:right;font-weight:700}
+td.nm .ic{width:17px;height:17px}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:14px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px;box-shadow:var(--sh-1)}
+.box h3{font-size:19px;margin-bottom:10px}
+.box ul{margin:0;padding-inline-start:20px}.box li{margin-bottom:8px}
+.box li .ic,.verdict .ic,td .ic{width:18px;height:18px;vertical-align:-.28em}
+.verdict{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:var(--brand-ink);border-radius:var(--r-lg);padding:16px 20px;margin:14px 0;box-shadow:var(--sh-1)}
+.verdict b{color:var(--accent)}
+.verdict .ic.ok,.verdict .ic.warn,.verdict .ic.alt{color:var(--accent)}
+.cmp{display:grid;gap:12px;margin:16px 0}
+.cmp .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;font-size:15px;padding:12px 14px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
+.cmp .amt{white-space:nowrap}
+.cmp .sub{font-size:13px;margin-top:2px}
+.cmp .track{background:var(--card-2);border-radius:999px;height:14px;position:relative;overflow:hidden}
+.cmp .fill{position:absolute;inset-block:0;inset-inline-start:0;border-radius:999px}
+.offcard{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.offcard>span:first-child{display:flex;align-items:flex-start;gap:8px;font-weight:600}
+.offcard>span:first-child .ic{margin-top:3px}
+
+/* dialog */
+dialog{border:0;border-radius:var(--r-lg);padding:0;max-width:min(560px,calc(100vw - 24px));width:100%;max-height:calc(100dvh - 24px);background:var(--surface);color:var(--ink);box-shadow:var(--sh-2)}
+dialog::backdrop{background:rgb(0 0 0/.55);backdrop-filter:blur(2px)}
+.dlg{position:relative;padding:20px;display:grid;gap:12px}
+.dlg h2{font-size:22px;margin:0;padding-inline-end:48px}
+.dlg .x{position:absolute;inset-inline-end:14px;top:14px}
+.dlg .row{display:flex;flex-wrap:wrap;gap:8px}
+.packs{display:grid;gap:6px;max-height:40vh;overflow:auto;padding:2px}
+.pack{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px;padding:6px 12px;border-radius:var(--r-sm);background:var(--card);font-size:14px;cursor:pointer}
+.pack input{width:18px;height:18px;accent-color:var(--brand-2);margin:0}
+.pack small{display:inline-flex;align-items:center;gap:4px;color:var(--mut);font-variant-numeric:tabular-nums}
+.pack .ok{display:inline-flex;align-items:center;gap:4px;color:var(--ok);font-weight:800}
+.pack .ic{width:16px;height:16px}
+progress{width:100%;height:10px;accent-color:var(--brand-2)}
+
+/* ---------- phone ---------- */
+@media(max-width:900px){
+  .tabs{position:fixed;inset-inline:0;bottom:0;padding:0 4px var(--safe-b);gap:0;box-shadow:0 -1px 0 rgb(255 255 255/.06),0 -4px 16px rgb(0 0 0/.25)}
+  .tabs .brand{display:none}
+  .tabs a{flex:1;flex-direction:column;gap:3px;min-height:var(--tabh);padding:6px 2px;font-size:12px;border-bottom:0;position:relative}
+  .tabs a .ic{width:23px;height:23px}
+  .tabs a[aria-current=page]::before{content:'';position:absolute;top:6px;width:56px;height:30px;border-radius:999px;background:rgb(255 255 255/.12);z-index:-1}
+  .tabs a[aria-current=page] .ic{color:var(--accent)}
+  main{padding-bottom:calc(var(--tabh) + var(--safe-b))}
+  #v-map{display:block}
+  .mapwrap{position:absolute;inset:0}
+  .sheet{position:absolute;inset-inline:0;bottom:0;height:var(--peek);border:0;border-radius:var(--r-lg) var(--r-lg) 0 0;box-shadow:0 -2px 6px rgb(0 0 0/.08),0 -8px 28px rgb(0 0 0/.22);transition:height .28s cubic-bezier(.2,.8,.2,1);touch-action:pan-y}
+  .sheet.drag{transition:none}
+  .sheet[data-state=half]{height:54%}
+  .sheet[data-state=full]{height:calc(100% - var(--safe-t) - 8px)}
+  .grab{display:grid;place-items:center;width:100%;height:22px;padding-top:8px;border:0;background:none;cursor:grab;flex:none;touch-action:none}
+  .grab i{width:40px;height:5px;border-radius:3px;background:var(--line)}
+  #panel{padding:0 16px 24px}
+  .ph{padding:6px 16px 10px;margin:0 -16px}
+  .ph h3{font-size:20px}
+  .leaflet-bottom{bottom:calc(var(--peek) - 4px)}
+  .leaflet-control-attribution{font-size:10px}
+  .toast{bottom:calc(var(--tabh) + var(--safe-b) + 12px)}
+  .filters{grid-template-columns:1fr 1fr}
+  .filters .sinput{grid-column:1/-1}
+  .step{grid-template-columns:4.4em minmax(0,1fr);padding:12px 14px;gap:12px}
+}
+@media(max-width:700px){#tblwrap{display:none}.tcards{display:grid;gap:8px}}
+@media(max-width:600px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  table{font-size:13px}
+  .stack thead{display:none}
+  .stack tbody{display:grid;gap:8px;background:var(--bg)}
+  .stack tr{display:grid;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start!important;direction:rtl!important}
+  .stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut);font-weight:600}
+  .stack td:empty{display:none}
+  .stack{box-shadow:none;background:none}
+  .cmp .row{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media(display-mode:standalone){body{overscroll-behavior:none}}
+
 </style>
 </head>
 <body class="mapmode">
-<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol><symbol id="i-backpack" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /> <path d="M8 10h8" /> <path d="M8 18h8" /> <path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6" /> <path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-bath" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4 8 6" /> <path d="M17 19v2" /> <path d="M2 12h20" /> <path d="M7 19v2" /> <path d="M9 5 7.621 3.621A2.121 2.121 0 0 0 4 5v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5" /></symbol><symbol id="i-binoculars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10h4" /> <path d="M19 7V4a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3" /> <path d="M20 21a2 2 0 0 0 2-2v-3.851c0-1.39-2-2.962-2-4.829V8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v11a2 2 0 0 0 2 2z" /> <path d="M 22 16 L 2 16" /> <path d="M4 21a2 2 0 0 1-2-2v-3.851c0-1.39 2-2.962 2-4.829V8a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2z" /> <path d="M9 7V4a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v3" /></symbol><symbol id="i-bird" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h.01" /> <path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20" /> <path d="m20 7 2 .5-2 .5" /> <path d="M10 18v3" /> <path d="M14 17.75V21" /> <path d="M7 18a6 6 0 0 0 3.84-10.61" /></symbol><symbol id="i-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol><symbol id="i-calendar-days" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /> <path d="M8 14h.01" /> <path d="M12 14h.01" /> <path d="M16 14h.01" /> <path d="M8 18h.01" /> <path d="M12 18h.01" /> <path d="M16 18h.01" /></symbol><symbol id="i-caravan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 19V9a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v8a2 2 0 0 0 2 2h2" /> <path d="M2 9h3a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2" /> <path d="M22 17v1a1 1 0 0 1-1 1H10v-9a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v9" /> <circle cx="8" cy="19" r="2" /></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-circle-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></symbol><symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" /></symbol><symbol id="i-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /></symbol><symbol id="i-cloud-drizzle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /> <path d="M8 19v1" /> <path d="M8 14v1" /> <path d="M16 19v1" /> <path d="M16 14v1" /> <path d="M12 21v1" /> <path d="M12 16v1" /></symbol><symbol id="i-cloud-fog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /> <path d="M16 17H7" /> <path d="M17 21H9" /></symbol><symbol id="i-cloud-lightning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973" /> <path d="m13 12-3 5h4l-3 5" /></symbol><symbol id="i-cloud-rain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /> <path d="M16 14v6" /> <path d="M8 14v6" /> <path d="M12 16v6" /></symbol><symbol id="i-cloud-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /> <path d="M8 15h.01" /> <path d="M8 19h.01" /> <path d="M12 17h.01" /> <path d="M12 21h.01" /> <path d="M16 15h.01" /> <path d="M16 19h.01" /></symbol><symbol id="i-cloud-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="M20 12h2" /> <path d="m19.07 4.93-1.41 1.41" /> <path d="M15.947 12.65a4 4 0 0 0-5.925-4.128" /> <path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z" /></symbol><symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></symbol><symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /> <circle cx="12" cy="12" r="10" /></symbol><symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <polyline points="7 10 12 15 17 10" /> <line x1="12" x2="12" y1="15" y2="3" /></symbol><symbol id="i-droplets" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" /> <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></symbol><symbol id="i-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-fish" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z" /> <path d="M18 12v.5" /> <path d="M16 17.93a9.77 9.77 0 0 1 0-11.86" /> <path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33" /> <path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4" /> <path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98" /></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /> <line x1="4" x2="4" y1="22" y2="15" /></symbol><symbol id="i-flashlight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z" /> <line x1="6" x2="18" y1="6" y2="6" /> <line x1="12" x2="12" y1="12" y2="12" /></symbol><symbol id="i-footprints" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z" /> <path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z" /> <path d="M16 17h4" /> <path d="M4 13h4" /></symbol><symbol id="i-gem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z" /> <path d="M11 3 8 9l4 13 4-13-3-6" /> <path d="M2 9h20" /></symbol><symbol id="i-hard-drive-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v8" /> <path d="m16 6-4 4-4-4" /> <rect width="20" height="8" x="2" y="14" rx="2" /> <path d="M6 18h.01" /> <path d="M10 18h.01" /></symbol><symbol id="i-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol><symbol id="i-landmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="22" y2="22" /> <line x1="6" x2="6" y1="18" y2="11" /> <line x1="10" x2="10" y1="18" y2="11" /> <line x1="14" x2="14" y1="18" y2="11" /> <line x1="18" x2="18" y1="18" y2="11" /> <polygon points="12 2 20 7 4 7" /></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol><symbol id="i-lightbulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /></symbol><symbol id="i-locate-fixed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="5" y1="12" y2="12" /> <line x1="19" x2="22" y1="12" y2="12" /> <line x1="12" x2="12" y1="2" y2="5" /> <line x1="12" x2="12" y1="19" y2="22" /> <circle cx="12" cy="12" r="7" /> <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol><symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /> <path d="M15 5.764v15" /> <path d="M9 3.236v15" /></symbol><symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></symbol><symbol id="i-mountain-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z" /> <path d="M4.14 15.08c2.62-1.57 5.24-1.43 7.86.42 2.74 1.94 5.49 2 8.23.19" /></symbol><symbol id="i-mountain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z" /></symbol><symbol id="i-navigation-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 19 21 12 17 5 21 12 2" /></symbol><symbol id="i-plane-landing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22h20" /> <path d="M3.77 10.77 2 9l2-4.5 1.1.55c.55.28.9.84.9 1.45s.35 1.17.9 1.45L8 8.5l3-6 1.05.53a2 2 0 0 1 1.09 1.52l.72 5.4a2 2 0 0 0 1.09 1.52l4.4 2.2c.42.22.78.55 1.01.96l.6 1.03c.49.88-.06 1.98-1.06 2.1l-1.18.15c-.47.06-.95-.02-1.37-.24L4.29 11.15a2 2 0 0 1-.52-.38Z" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol><symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3" /> <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /> <circle cx="18" cy="5" r="3" /></symbol><symbol id="i-sailboat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 18H2a4 4 0 0 0 4 4h12a4 4 0 0 0 4-4Z" /> <path d="M21 14 10 2 3 14h18Z" /> <path d="M10 2v16" /></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /></symbol><symbol id="i-share-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></symbol><symbol id="i-ship" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10.189V14" /> <path d="M12 2v3" /> <path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6" /> <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-8.188-3.639a2 2 0 0 0-1.624 0L3 14a11.6 11.6 0 0 0 2.81 7.76" /> <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /></symbol><symbol id="i-smartphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /> <path d="M12 18h.01" /></symbol><symbol id="i-snowflake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 20-1.25-2.5L6 18" /> <path d="M10 4 8.75 6.5 6 6" /> <path d="m14 20 1.25-2.5L18 18" /> <path d="m14 4 1.25 2.5L18 6" /> <path d="m17 21-3-6h-4" /> <path d="m17 3-3 6 1.5 3" /> <path d="M2 12h6.5L10 9" /> <path d="m20 10-1.5 2 1.5 2" /> <path d="M22 12h-6.5L14 15" /> <path d="m4 10 1.5 2L4 14" /> <path d="m7 21 3-6-1.5-3" /> <path d="m7 3 3 6h4" /></symbol><symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /> <path d="M20 3v4" /> <path d="M22 5h-4" /> <path d="M4 17v2" /> <path d="M5 18H3" /></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol><symbol id="i-sun-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.9 4.9 1.4 1.4" /> <path d="m17.7 17.7 1.4 1.4" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.3 17.7-1.4 1.4" /> <path d="m19.1 4.9-1.4 1.4" /></symbol><symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol><symbol id="i-telescope" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44" /> <path d="m13.56 11.747 4.332-.924" /> <path d="m16 21-3.105-6.21" /> <path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z" /> <path d="m6.158 8.633 1.114 4.456" /> <path d="m8 21 3.105-6.21" /> <circle cx="12" cy="13" r="2" /></symbol><symbol id="i-tent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 21 14 3" /> <path d="M20.5 21 10 3" /> <path d="M15.5 21 12 15l-3.5 6" /> <path d="M2 21h20" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol><symbol id="i-waves" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /> <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /> <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /></symbol><symbol id="i-wind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.8 19.6A2 2 0 1 0 14 16H2" /> <path d="M17.5 8a2.5 2.5 0 1 1 2 4H2" /> <path d="M9.8 4.4A2 2 0 1 1 11 8H2" /></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" /></symbol></svg>
-<header class="top">
-<div class="tb">
-<h1><svg class="ic" aria-hidden="true"><use href="#i-mountain-snow"/></svg>האי הדרומי</h1>
-<span class="net" id="net" hidden role="status"></span>
-<button class="ib act" id="install" hidden><svg class="ic" aria-hidden="true"><use href="#i-smartphone"/></svg> התקנה</button>
-<button class="ib" id="offbtn" hidden aria-label="מפות אופליין" title="מפות אופליין"><svg class="ic" aria-hidden="true"><use href="#i-hard-drive-download"/></svg><span class="dot" id="offdot" hidden></span></button>
-</div>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol><symbol id="i-backpack" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /> <path d="M8 10h8" /> <path d="M8 18h8" /> <path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6" /> <path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-bath" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4 8 6" /> <path d="M17 19v2" /> <path d="M2 12h20" /> <path d="M7 19v2" /> <path d="M9 5 7.621 3.621A2.121 2.121 0 0 0 4 5v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5" /></symbol><symbol id="i-binoculars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10h4" /> <path d="M19 7V4a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3" /> <path d="M20 21a2 2 0 0 0 2-2v-3.851c0-1.39-2-2.962-2-4.829V8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v11a2 2 0 0 0 2 2z" /> <path d="M 22 16 L 2 16" /> <path d="M4 21a2 2 0 0 1-2-2v-3.851c0-1.39 2-2.962 2-4.829V8a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2z" /> <path d="M9 7V4a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v3" /></symbol><symbol id="i-bird" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h.01" /> <path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20" /> <path d="m20 7 2 .5-2 .5" /> <path d="M10 18v3" /> <path d="M14 17.75V21" /> <path d="M7 18a6 6 0 0 0 3.84-10.61" /></symbol><symbol id="i-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol><symbol id="i-calendar-days" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /> <path d="M8 14h.01" /> <path d="M12 14h.01" /> <path d="M16 14h.01" /> <path d="M8 18h.01" /> <path d="M12 18h.01" /> <path d="M16 18h.01" /></symbol><symbol id="i-caravan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 19V9a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v8a2 2 0 0 0 2 2h2" /> <path d="M2 9h3a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2" /> <path d="M22 17v1a1 1 0 0 1-1 1H10v-9a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v9" /> <circle cx="8" cy="19" r="2" /></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-circle-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></symbol><symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" /></symbol><symbol id="i-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /></symbol><symbol id="i-cloud-drizzle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /> <path d="M8 19v1" /> <path d="M8 14v1" /> <path d="M16 19v1" /> <path d="M16 14v1" /> <path d="M12 21v1" /> <path d="M12 16v1" /></symbol><symbol id="i-cloud-fog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /> <path d="M16 17H7" /> <path d="M17 21H9" /></symbol><symbol id="i-cloud-lightning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973" /> <path d="m13 12-3 5h4l-3 5" /></symbol><symbol id="i-cloud-rain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /> <path d="M16 14v6" /> <path d="M8 14v6" /> <path d="M12 16v6" /></symbol><symbol id="i-cloud-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /> <path d="M8 15h.01" /> <path d="M8 19h.01" /> <path d="M12 17h.01" /> <path d="M12 21h.01" /> <path d="M16 15h.01" /> <path d="M16 19h.01" /></symbol><symbol id="i-cloud-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="M20 12h2" /> <path d="m19.07 4.93-1.41 1.41" /> <path d="M15.947 12.65a4 4 0 0 0-5.925-4.128" /> <path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z" /></symbol><symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></symbol><symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /> <circle cx="12" cy="12" r="10" /></symbol><symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <polyline points="7 10 12 15 17 10" /> <line x1="12" x2="12" y1="15" y2="3" /></symbol><symbol id="i-droplets" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" /> <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></symbol><symbol id="i-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-fish" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z" /> <path d="M18 12v.5" /> <path d="M16 17.93a9.77 9.77 0 0 1 0-11.86" /> <path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33" /> <path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4" /> <path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98" /></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /> <line x1="4" x2="4" y1="22" y2="15" /></symbol><symbol id="i-flashlight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z" /> <line x1="6" x2="18" y1="6" y2="6" /> <line x1="12" x2="12" y1="12" y2="12" /></symbol><symbol id="i-footprints" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z" /> <path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z" /> <path d="M16 17h4" /> <path d="M4 13h4" /></symbol><symbol id="i-gem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z" /> <path d="M11 3 8 9l4 13 4-13-3-6" /> <path d="M2 9h20" /></symbol><symbol id="i-hard-drive-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v8" /> <path d="m16 6-4 4-4-4" /> <rect width="20" height="8" x="2" y="14" rx="2" /> <path d="M6 18h.01" /> <path d="M10 18h.01" /></symbol><symbol id="i-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol><symbol id="i-landmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="22" y2="22" /> <line x1="6" x2="6" y1="18" y2="11" /> <line x1="10" x2="10" y1="18" y2="11" /> <line x1="14" x2="14" y1="18" y2="11" /> <line x1="18" x2="18" y1="18" y2="11" /> <polygon points="12 2 20 7 4 7" /></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol><symbol id="i-lightbulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /></symbol><symbol id="i-locate-fixed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="5" y1="12" y2="12" /> <line x1="19" x2="22" y1="12" y2="12" /> <line x1="12" x2="12" y1="2" y2="5" /> <line x1="12" x2="12" y1="19" y2="22" /> <circle cx="12" cy="12" r="7" /> <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol><symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /> <path d="M15 5.764v15" /> <path d="M9 3.236v15" /></symbol><symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></symbol><symbol id="i-mountain-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z" /> <path d="M4.14 15.08c2.62-1.57 5.24-1.43 7.86.42 2.74 1.94 5.49 2 8.23.19" /></symbol><symbol id="i-mountain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z" /></symbol><symbol id="i-navigation-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 19 21 12 17 5 21 12 2" /></symbol><symbol id="i-plane-landing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22h20" /> <path d="M3.77 10.77 2 9l2-4.5 1.1.55c.55.28.9.84.9 1.45s.35 1.17.9 1.45L8 8.5l3-6 1.05.53a2 2 0 0 1 1.09 1.52l.72 5.4a2 2 0 0 0 1.09 1.52l4.4 2.2c.42.22.78.55 1.01.96l.6 1.03c.49.88-.06 1.98-1.06 2.1l-1.18.15c-.47.06-.95-.02-1.37-.24L4.29 11.15a2 2 0 0 1-.52-.38Z" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol><symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3" /> <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /> <circle cx="18" cy="5" r="3" /></symbol><symbol id="i-sailboat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 18H2a4 4 0 0 0 4 4h12a4 4 0 0 0 4-4Z" /> <path d="M21 14 10 2 3 14h18Z" /> <path d="M10 2v16" /></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /></symbol><symbol id="i-share-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></symbol><symbol id="i-ship" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10.189V14" /> <path d="M12 2v3" /> <path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6" /> <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-8.188-3.639a2 2 0 0 0-1.624 0L3 14a11.6 11.6 0 0 0 2.81 7.76" /> <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /></symbol><symbol id="i-smartphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /> <path d="M12 18h.01" /></symbol><symbol id="i-snowflake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 20-1.25-2.5L6 18" /> <path d="M10 4 8.75 6.5 6 6" /> <path d="m14 20 1.25-2.5L18 18" /> <path d="m14 4 1.25 2.5L18 6" /> <path d="m17 21-3-6h-4" /> <path d="m17 3-3 6 1.5 3" /> <path d="M2 12h6.5L10 9" /> <path d="m20 10-1.5 2 1.5 2" /> <path d="M22 12h-6.5L14 15" /> <path d="m4 10 1.5 2L4 14" /> <path d="m7 21 3-6-1.5-3" /> <path d="m7 3 3 6h4" /></symbol><symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /> <path d="M20 3v4" /> <path d="M22 5h-4" /> <path d="M4 17v2" /> <path d="M5 18H3" /></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol><symbol id="i-sun-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.9 4.9 1.4 1.4" /> <path d="m17.7 17.7 1.4 1.4" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.3 17.7-1.4 1.4" /> <path d="m19.1 4.9-1.4 1.4" /></symbol><symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol><symbol id="i-telescope" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44" /> <path d="m13.56 11.747 4.332-.924" /> <path d="m16 21-3.105-6.21" /> <path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z" /> <path d="m6.158 8.633 1.114 4.456" /> <path d="m8 21 3.105-6.21" /> <circle cx="12" cy="13" r="2" /></symbol><symbol id="i-tent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 21 14 3" /> <path d="M20.5 21 10 3" /> <path d="M15.5 21 12 15l-3.5 6" /> <path d="M2 21h20" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol><symbol id="i-waves" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /> <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /> <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /></symbol><symbol id="i-wifi-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /> <path d="M5 12.859a10 10 0 0 1 5.17-2.69" /> <path d="M19 12.859a10 10 0 0 0-2.007-1.523" /> <path d="M2 8.82a15 15 0 0 1 4.177-2.643" /> <path d="M22 8.82a15 15 0 0 0-11.288-3.764" /> <path d="m2 2 20 20" /></symbol><symbol id="i-wind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.8 19.6A2 2 0 1 0 14 16H2" /> <path d="M17.5 8a2.5 2.5 0 1 1 2 4H2" /> <path d="M9.8 4.4A2 2 0 1 1 11 8H2" /></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" /></symbol></svg>
 <nav class="tabs" aria-label="מסכים">
-<a href="#" data-view="map" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg>מפה</a>
-<a href="#plan" data-view="plan"><svg class="ic" aria-hidden="true"><use href="#i-calendar-days"/></svg>תוכנית</a>
-<a href="#tracks" data-view="tracks"><svg class="ic" aria-hidden="true"><use href="#i-footprints"/></svg>שבילים</a>
-<a href="#info" data-view="info"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>מידע</a>
+<span class="brand"><svg class="ic" aria-hidden="true"><use href="#i-mountain-snow"/></svg>האי הדרומי</span>
+<a href="#" data-view="map" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg><span>מפה</span></a>
+<a href="#plan" data-view="plan"><svg class="ic" aria-hidden="true"><use href="#i-calendar-days"/></svg><span>תוכנית</span></a>
+<a href="#tracks" data-view="tracks"><svg class="ic" aria-hidden="true"><use href="#i-footprints"/></svg><span>שבילים</span></a>
+<a href="#info" data-view="info"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>מידע</span></a>
 </nav>
-</header>
-<div class="banner" id="offbanner" hidden><span id="offmsg"></span><button class="btn" id="offgo">הורדה</button><button class="x2" id="offx" aria-label="לא עכשיו"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-<div class="banner" id="updbanner" hidden><span>יש גרסה חדשה של האפליקציה.</span><button class="btn" onclick="location.reload()">רענון</button></div>
+<div class="netpill" id="net" hidden role="status"><svg class="ic" aria-hidden="true"><use href="#i-wifi-off"/></svg>אין רשת</div>
+<div class="toast" id="updbanner" hidden role="status"><span>יש גרסה חדשה של האפליקציה.</span><button class="btn acc sm" onclick="location.reload()"><svg class="ic" aria-hidden="true"><use href="#i-refresh-cw"/></svg>רענון</button></div>
 <main>
 <section class="view" id="v-map" aria-label="מפה">
 <div class="mapwrap">
 <div id="map" role="application" aria-label="מפת השבילים"></div>
-<div class="msearch"><div class="sinput"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="חיפוש שביל, חניון, מקום או אזור" autocomplete="off" aria-label="חיפוש שביל, חניון, מקום או אזור"></div><div class="qres" id="qres" hidden role="listbox" aria-label="תוצאות חיפוש"></div></div>
+<div class="msearch"><div class="sinput"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="חיפוש שביל, חניון, מקום או אזור" autocomplete="off" aria-label="חיפוש שביל, חניון, מקום או אזור"><button class="qx" id="qx" hidden aria-label="ניקוי החיפוש"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="qres" id="qres" hidden role="listbox" aria-label="תוצאות חיפוש"></div></div>
 <div class="mapnote" id="mapnote" hidden role="status"></div>
-<div class="mbtns"><button class="fab" id="locate" aria-label="איפה אני" title="איפה אני"><svg class="ic" aria-hidden="true"><use href="#i-locate-fixed"/></svg></button><button class="fab" id="layersbtn" aria-label="שכבות ומקרא" title="שכבות ומקרא" aria-expanded="false" aria-controls="layers"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></button></div>
+<div class="mbtns"><button class="fab" id="locate" aria-label="איפה אני" title="איפה אני"><svg class="ic" aria-hidden="true"><use href="#i-locate-fixed"/></svg></button><button class="fab" id="layersbtn" aria-label="שכבות ומקרא" title="שכבות ומקרא" aria-expanded="false" aria-controls="layers"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></button><button class="fab" id="offbtn" hidden aria-label="מפות שמורות לאופליין" title="מפות שמורות לאופליין"><svg class="ic" aria-hidden="true"><use href="#i-hard-drive-download"/></svg><span class="dot" id="offdot" hidden></span></button></div>
 <div class="layers" id="layers" hidden role="dialog" aria-label="שכבות ומקרא">
 <div class="k">רקע</div>
 <label><input type="radio" name="basemap" value="topo" checked> מפה טופוגרפית Topo50 (גם בלי רשת)</label>
@@ -311,11 +401,11 @@ th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{co
 <div class="chips"><button class="chip" data-part="all" aria-pressed="true">6 שבועות</button><button class="chip" data-part="core" aria-pressed="false">4 שבועות</button></div>
 <div class="k">מקרא</div>
 <div class="legend">
-<span><i style="background:#1f7a5c"></i>שביל רגיל · <i style="background:#c9a227"></i>קשה · <i style="background:#c63b22"></i>אקסטרים</span>
-<span><i style="background:#7b4bd6"></i>שביל נסתר (קו מקווקו)</span>
-<span><i style="background:#0e3b32"></i>דרך הנסיעה · <i style="background:#c9a227"></i>הרחבה צפונה</span>
-<span><b style="color:#1f9d55">●</b> התחלת שביל · <b style="color:#c63b22">●</b> סוף · <b style="color:#1a73e8">●</b> אתם</span>
-<span class="lh"><span class="mk camp" style="display:inline-grid"><svg class="ic" aria-hidden="true"><use href="#i-tent"/></svg></span>חניון DOC <span class="mk" style="display:inline-grid;width:24px;height:24px"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span>אטרקציה <span class="mk gem" style="display:inline-grid;width:24px;height:24px"><svg class="ic" aria-hidden="true"><use href="#i-gem"/></svg></span>נסתר</span>
+<div class="row"><i style="background:#1f7a5c"></i>רגיל <i style="background:#c9a227"></i>קשה <i style="background:#c63b22"></i>אקסטרים</div>
+<div class="row"><i style="background:repeating-linear-gradient(90deg,#7b4bd6 0 7px,transparent 7px 11px)"></i>שביל נסתר</div>
+<div class="row"><i style="background:#0e3b32"></i>דרך הנסיעה <i style="background:#c9a227"></i>הרחבה צפונה</div>
+<div class="row"><span class="dotc" style="background:#1f9d55"></span>התחלה <span class="dotc" style="background:#c63b22"></span>סוף <span class="dotc" style="background:#1a73e8"></span>אתם</div>
+<div class="row"><span class="mk camp inl"><svg class="ic" aria-hidden="true"><use href="#i-tent"/></svg></span>חניון DOC <span class="mk inl"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span>אטרקציה <span class="mk gem inl"><svg class="ic" aria-hidden="true"><use href="#i-gem"/></svg></span>נסתר</div>
 </div>
 <div class="k">תצוגה</div>
 <div class="chips"><button class="chip" data-theme-set="" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-sun-moon"/></svg>אוטומטי</button><button class="chip" data-theme-set="light" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg>בהיר</button><button class="chip" data-theme-set="dark" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg>כהה</button></div>
@@ -337,7 +427,7 @@ th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{co
 <div class="plan" id="plan"></div></section>
 <section id="gems-s"><h2 class="lh"><svg class="ic" aria-hidden="true"><use href="#i-gem"/></svg>מקומות נסתרים</h2>
 <p class="sub">מקומות שמקומיים ובלוגרים ממליצים עליהם, ושרוב המטיילים מפספסים. חלקם שבילים עם קו מה-DOC, וחלקם נקודות. לחצו כדי לראות במפה.</p>
-<div class="list" id="gemlist" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))"></div>
+<div class="list" id="gemlist"></div>
 <p class="src">מקורות: <a href="https://www.wanaka.co.nz/wanaka-stories/hawea-hikes/">Wānaka: Hāwea hikes</a>, <a href="https://wanakalakeswimmers.wordpress.com/places-to-swm/">Wanaka Lake Swimmers</a>, <a href="https://jessandbentravel.com/ben-ohau-hike-greta-track/">Ben Ōhau / Greta Track</a>, <a href="https://www.tripideas.nz/place/borland-road">Borland Road</a>, <a href="https://www.tripideas.nz/blog/the-stunning-southern-scenic-route-the-best-of-fiordland">Southern Scenic Route</a>, <a href="https://www.abeltasman.com/nelson-tasman/golden-bay/">Golden Bay</a>, <a href="https://www.firstlighttravel.com/blog/what-to-do-in-nelson-tasman-region">Nelson Tasman hidden gems</a>, <a href="https://www.nzherald.co.nz/travel/new-zealands-best-natural-hot-springs-free-spas-and-luxury-soaks/GTWSVKNQFQUAAKKQ74VLIHUDDY/">NZ Herald: hot springs</a>, <a href="https://www.rankers.co.nz/regions/canterbury/filters/location~arthurs-pass">Rankers: Arthur's Pass</a>, <a href="https://en.wikipedia.org/wiki/Mount_Somers_/_Te_Kiekie">Mount Somers</a>. המיקומים מ-OpenStreetMap ומה-DOC.</p></section>
 </div></section>
 <section class="view page" id="v-tracks" hidden aria-label="שבילים"><div class="wrap">
@@ -358,9 +448,9 @@ th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{co
 </section></div></section>
 <section class="view page" id="v-info" hidden aria-label="מידע"><div class="wrap">
 <section id="offline-s"><h2 class="lh"><svg class="ic" aria-hidden="true"><use href="#i-hard-drive-download"/></svg>אופליין</h2>
-<div class="box"><p class="offcard"><span id="offcard">באתר: הדף נשמר בדפדפן. כדי לשמור גם את המפות, התקינו את האפליקציה.</span> <button class="btn pri" id="offcardbtn" hidden>ניהול המפות השמורות</button></p>
+<div class="box"><div class="offcard"><span id="offcard">באתר: הדף נשמר בדפדפן. כדי לשמור גם את המפות, התקינו את האפליקציה.</span><span class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" id="install" hidden><svg class="ic" aria-hidden="true"><use href="#i-smartphone"/></svg>התקנת האפליקציה</button><button class="btn pri" id="offcardbtn" hidden><svg class="ic" aria-hidden="true"><use href="#i-hard-drive-download"/></svg>ניהול המפות השמורות</button></span></div>
 <p class="sub">בלי רשת עובדים: כל הדף, השבילים, החניונים, התוכנית, קובצי ה-GPX, "איפה אני" (ה-GPS לא צריך רשת), והתחזית האחרונה שנטענה לכל מקום. מחוץ לאזורים השמורים, המפה מגדילה את האריח השמור הקרוב. תצלומי האוויר וקישורי ה-DOC צריכים רשת.</p>
-<p class="sub">אנדרואיד: כפתור "התקנה" למעלה, או "התקנת אפליקציה" בתפריט של Chrome.</p><p class="sub ioshint" hidden>אייפון: ב-Safari לחצו על "שיתוף" ואז "הוסף למסך הבית".</p></div></section>
+<p class="sub">אנדרואיד: "התקנת האפליקציה" כאן, או "התקנת אפליקציה" בתפריט של Chrome.</p><p class="sub ioshint" hidden>אייפון: ב-Safari לחצו על "שיתוף" ואז "הוסף למסך הבית".</p></div></section>
 <section id="van"><h2 class="lh"><svg class="ic" aria-hidden="true"><use href="#i-caravan"/></svg>ואן: לקנות או לשכור</h2>
 <div class="verdict"><svg class="ic ok" aria-hidden="true"><use href="#i-circle-check"/></svg> <b>אם יש סיכוי טוב שתישארו 6 שבועות או יותר, קנו.</b> קנו ואן עם green warrant, עשו בדיקה לפני הקנייה, ועדיף לקנות מסוחר עם התחייבות לקנייה חוזרת (buyback). אם אתם בטוחים שזה 4–5 שבועות, שכרו.</div>
 <div class="cmp" id="cmp"></div>
@@ -421,16 +511,16 @@ th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{co
 </section>
 </div></section>
 </main>
-<dialog id="offdlg" aria-labelledby="offh"><div class="dlg" style="position:relative">
-<button class="btn x" id="offclose" aria-label="סגירה"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+<dialog id="offdlg" aria-labelledby="offh"><div class="dlg">
+<button class="btn icon x" id="offclose" aria-label="סגירה"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
 <h2 id="offh" class="lh"><svg class="ic" aria-hidden="true"><use href="#i-hard-drive-download"/></svg>אופליין</h2>
 <p class="sub" id="offstate"></p>
-<p class="stale ioshint" hidden>באייפון: קודם פתחו את האתר ב-Safari, לחצו "שיתוף" ואז "הוסף למסך הבית". הורידו את המפות מתוך האפליקציה שעל המסך, כי ל-Safari ולאפליקציה יש אחסון נפרד.</p>
+<p class="stale ioshint" hidden><svg class="ic" aria-hidden="true"><use href="#i-smartphone"/></svg>באייפון: קודם פתחו את האתר ב-Safari, לחצו "שיתוף" ואז "הוסף למסך הבית". הורידו את המפות מתוך האפליקציה שעל המסך, כי ל-Safari ולאפליקציה יש אחסון נפרד.</p>
 <div class="k">מפות Topo50 לפי אזור</div>
 <div class="packs" id="packs"></div>
-<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="dlall">הורדת כל המפות</button><button class="btn" id="dlsel">הורדת המסומנות</button><button class="btn" id="dldel"><svg class="ic" aria-hidden="true"><use href="#i-trash-2"/></svg>מחיקת המפות</button></div>
+<div class="row"><button class="btn pri" id="dlall"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>הורדת כל המפות</button><button class="btn" id="dlsel">הורדת המסומנות</button><button class="btn ghost" id="dldel"><svg class="ic" aria-hidden="true"><use href="#i-trash-2"/></svg>מחיקה</button></div>
 <progress id="dlprog" value="0" max="1" hidden></progress>
-<button class="btn" id="dlstop" hidden>ביטול ההורדה</button>
+<button class="btn" id="dlstop" hidden><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>ביטול ההורדה</button>
 <p class="sub" id="dlmsg" aria-live="polite"></p>
 <p class="sub" id="storage"></p>
 
@@ -547,28 +637,62 @@ document.querySelectorAll('[data-part]').forEach(b=>b.addEventListener('click',(
 const sheet=$('sheet'), panel=$('panel');
 function setSheet(s){sheet.dataset.state=s;sheet.style.height='';sheet.classList.remove('drag')}
 function sheetPx(){return mobile.matches?Math.min(sheet.parentElement.clientHeight*.5,sheet.getBoundingClientRect().height||0)+12:0}
+/* Drag the sheet from anywhere on it, like a maps app: up to open it, and down from the top of its
+   content to close it. Once it is full, a drag scrolls the content. A quick flick moves one step. */
 (()=>{
-  const grab=$('grab'); let y0=0,h0=0,moved=false,dragging=false,dragged=false;
-  grab.addEventListener('click',()=>{if(dragged){dragged=false;return}const s=sheet.dataset.state;setSheet(s==='peek'?'half':s==='half'?'full':'peek')});
-  grab.addEventListener('pointerdown',e=>{dragging=true;moved=false;y0=e.clientY;h0=sheet.getBoundingClientRect().height;grab.setPointerCapture(e.pointerId);sheet.classList.add('drag')});
-  grab.addEventListener('pointermove',e=>{if(!dragging)return;const dy=y0-e.clientY;if(Math.abs(dy)>6)moved=true;if(moved){const H=sheet.parentElement.clientHeight;sheet.style.height=Math.max(70,Math.min(H-56,h0+dy))+'px'}});
-  grab.addEventListener('pointerup',()=>{
-    if(!dragging)return; dragging=false; sheet.classList.remove('drag');
-    const s=sheet.dataset.state;
-    if(!moved) return;
-    dragged=true;
-    const H=sheet.parentElement.clientHeight, h=sheet.getBoundingClientRect().height/H;
-    setSheet(h<.3?'peek':h<.72?'half':'full');
-  });
+  const grab=$('grab'), STATES=['peek','half','full'];
+  let g=null, swallow=false;
+  const H=()=>sheet.parentElement.clientHeight;
+  const heightOf=st=>st==='peek'?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--peek'))||158):st==='half'?H()*.54:H()-8;
+  const skip=t=>t.closest('.profw,.wxs,input,select,textarea,.qres');
+  function start(y,x,t){ if(!mobile.matches||skip(t)) return; g={y0:y,x0:x,h0:sheet.getBoundingClientRect().height,mode:null,t:performance.now(),y:y,v:0,head:!!t.closest('.grab,.ph')} }
+  function move(y,x,e){
+    if(!g) return; const dy=g.y0-y, dx=g.x0-x;
+    if(!g.mode){
+      if(Math.abs(dy)<7&&Math.abs(dx)<7) return;
+      if(Math.abs(dx)>Math.abs(dy)){g=null;return}
+      /* dy>0: the finger moves up */
+      const full=sheet.dataset.state==='full';
+      g.mode=g.head||!full||(dy<0&&panel.scrollTop<=0)?'drag':'scroll';
+      if(g.mode==='drag'){sheet.classList.add('drag');swallow=true}
+    }
+    if(g.mode!=='drag') return;
+    if(e.cancelable) e.preventDefault();
+    const now=performance.now(); g.v=(g.y-y)/Math.max(1,now-g.t); g.t=now; g.y=y;
+    sheet.style.height=Math.max(90,Math.min(H()-8,g.h0+dy))+'px';
+  }
+  function end(){
+    if(!g) return; const d=g; g=null;
+    if(d.mode!=='drag') return;
+    sheet.classList.remove('drag');
+    const h=sheet.getBoundingClientRect().height, cur=STATES.indexOf(sheet.dataset.state);
+    let to;
+    if(Math.abs(d.v)>.5) to=STATES[Math.max(0,Math.min(2,STATES.indexOf(nearest())+(d.v>0?1:-1)))];
+    else to=nearest();
+    function nearest(){let b='peek',bd=1e9;for(const st of STATES){const dd=Math.abs(heightOf(st)-h);if(dd<bd){bd=dd;b=st}}return b}
+    setSheet(to); if(to==='peek') panel.scrollTop=0;
+    setTimeout(()=>swallow=false,50);
+  }
+  sheet.addEventListener('touchstart',e=>start(e.touches[0].clientY,e.touches[0].clientX,e.target),{passive:true});
+  sheet.addEventListener('touchmove',e=>move(e.touches[0].clientY,e.touches[0].clientX,e),{passive:false});
+  sheet.addEventListener('touchend',end); sheet.addEventListener('touchcancel',end);
+  /* a mouse drags by the handle and the header */
+  sheet.addEventListener('mousedown',e=>{if(e.target.closest('.grab,.ph')&&!e.target.closest('button:not(.grab),a')){start(e.clientY,e.clientX,e.target);if(g)g.head=true}});
+  addEventListener('mousemove',e=>move(e.clientY,e.clientX,e));
+  addEventListener('mouseup',end);
+  /* after a drag, the lifted finger is not a tap */
+  sheet.addEventListener('click',e=>{if(swallow){e.stopPropagation();e.preventDefault();swallow=false}},true);
+  grab.addEventListener('click',()=>{const st=sheet.dataset.state;setSheet(st==='peek'?'half':st==='half'?'full':'peek')});
+  panel.addEventListener('scroll',()=>{const ph=panel.querySelector('.ph');if(ph)ph.classList.toggle('stuck',panel.scrollTop>4)},{passive:true});
 })();
-panel.addEventListener('click',e=>{if(sheet.dataset.state==='peek'&&mobile.matches&&!e.target.closest('button,a'))setSheet('half')});
+panel.addEventListener('click',e=>{if(sheet.dataset.state==='peek'&&mobile.matches&&!e.target.closest('button,a,input'))setSheet('half')});
 /* Leaflet drops a new view while a zoom animation runs, so wait for it */
 function fit(b,maxZoom){
   if(map._animatingZoom){map.once('zoomend',()=>fit(b,maxZoom));return}
   if(mobile.matches) map.fitBounds(b,{paddingTopLeft:[24,76],paddingBottomRight:[24,sheetPx()+24],maxZoom});
   else map.fitBounds(b,{padding:[30,30],maxZoom});
 }
-const head=(sub,title,ltr)=>`<div class="ph"><div><div class="sub">${sub}<\/div><h3${ltr?' dir="ltr"':''}>${title}<\/h3><\/div><button class="btn x" data-close aria-label="סגירה">${ic('x')}<\/button><\/div>`;
+const head=(sub,title,ltr)=>`<div class="ph"><div>${sub?`<div class="sub">${sub}<\/div>`:''}<h3${ltr?' dir="ltr"':''}>${title}<\/h3><\/div><button class="btn icon" data-close aria-label="סגירה">${ic('x')}<\/button><\/div>`;
 /* number ranges such as 4–5 or ~75 read backwards inside Hebrew text: isolate them */
 const RANGE=/(~?\d[\d,.]*\s?[–-]\s?\d[\d,.]*\+?|~\d[\d,.]*\+?)/;
 function bidi(root){
@@ -615,10 +739,22 @@ document.querySelectorAll('[data-view]').forEach(a=>a.addEventListener('click',e
 /* ---------- selection ---------- */
 function dim(id){for(const [k,v] of trackVis) v.setStyle({opacity:id==null||k===id?.95:.3})}
 function clearSel(){sel=null;layers.sel.clearLayers();dim(null);intro()}
+/* the offline state, shown as a card in the sheet instead of a banner over the page */
+let OFF=null, openDlg=()=>{}, installer=null;
+function offHint(){
+  if(!OFF||!OFF.show) return '';
+  return `<div class="offhint">${ic(OFF.icon||'hard-drive-download')}<span>${esc(OFF.msg)}<\/span>${OFF.go?`<button class="btn sm acc" data-off="go">${esc(OFF.go)}<\/button>`:''}<button class="btn icon ghost" data-off="x" aria-label="לא עכשיו">${ic('x')}<\/button><\/div>`;
+}
+function paintOff(){const el=$('offslot');if(el){el.innerHTML=offHint();bindOff(el)}}
+function bindOff(root){
+  root.querySelectorAll('[data-off=go]').forEach(b=>b.onclick=e=>{e.stopPropagation();OFF.act?OFF.act():openDlg()});
+  root.querySelectorAll('[data-off=x]').forEach(b=>b.onclick=e=>{e.stopPropagation();try{localStorage.setItem('offdismiss',Date.now())}catch{}OFF.show=false;paintOff()});
+}
 function intro(){
   const regs=ORDER.filter(r=>inPart(R[r].part));
   show(`<div class="ph"><div><h3>מה עושים היום?<\/h3><div class="sub">הקישו על שביל או על סימן במפה, או חפשו למעלה.<\/div><\/div><\/div>
   <div class="quick"><button class="btn" data-go="me">${ic('locate-fixed')}מה קרוב אליי<\/button><button class="btn" data-go="plan">${ic('calendar-days')}התוכנית<\/button><button class="btn" data-go="tracks">${ic('footprints')}כל השבילים<\/button><\/div>
+  <div id="offslot">${offHint()}<\/div>
   <div class="k">אזורים<\/div><div class="list">${regs.map(r=>`<button data-r="${r}"><span dir="ltr">${esc(R[r].name)}<\/span><small>${(n=>n===1?'שביל אחד':n+' שבילים')(tracks.filter(t=>t.region===r).length)}<\/small><\/button>`).join('')}<\/div>`, mobile.matches?'peek':null);
 }
 function bindList(){
@@ -629,11 +765,13 @@ function bindList(){
   panel.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>open('g='+b.dataset.g));
   panel.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>open(b.dataset.go));
   panel.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>open(''));
+  bindOff(panel);
   panel.querySelectorAll('[data-gpx]').forEach(b=>b.onclick=()=>{const t=byId(b.dataset.gpx);download(slug(t.name)+'.gpx',gpx([t],[]))});
   panel.querySelectorAll('[data-share]').forEach(b=>b.onclick=async()=>{const u=location.href;try{if(navigator.share)await navigator.share({url:u,title:b.dataset.share});else{await navigator.clipboard.writeText(u);b.innerHTML=ic('check','ok')+'הקישור הועתק'}}catch{}});
-  panel.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.innerHTML=ic('check','ok')+'הועתק'}catch{b.textContent=b.dataset.copy}});
+  panel.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.innerHTML=ic('check','ok')+(b.classList.contains('icon')?'':'הועתק')}catch{b.title=b.dataset.copy}});
 }
-const coords=p=>`<div class="pt"><code dir="ltr">${(+p[0]).toFixed(5)}, ${(+p[1]).toFixed(5)}<\/code><button class="btn sm" data-copy="${(+p[0]).toFixed(5)}, ${(+p[1]).toFixed(5)}">העתקה<\/button><\/div>`;
+const cbtn=(p,nav)=>`<span class="pta"><button class="btn sm icon" data-copy="${(+p[0]).toFixed(5)}, ${(+p[1]).toFixed(5)}" aria-label="העתקת הקואורדינטות" title="העתקה">${ic('copy')}<\/button>${nav?`<a class="btn sm icon" href="${gmap(p)}" target="_blank" rel="noopener" aria-label="ניווט" title="ניווט">${ic('navigation-2')}<\/a>`:''}<\/span>`;
+const coords=p=>`<div class="pt"><code dir="ltr">${(+p[0]).toFixed(5)}, ${(+p[1]).toFixed(5)}<\/code>${cbtn(p)}<\/div>`;
 const pin=(p,c,l)=>L.marker(p,{icon:L.divIcon({className:'',html:`<div class="pin" style="width:18px;height:18px;background:${c}"><\/div>`,iconSize:[18,18],iconAnchor:[9,9]}),title:l,interactive:false});
 
 function profile(t){
@@ -670,8 +808,8 @@ function selectTrack(t){
   ${profile(t)}
   <div class="sub">${t.loop?'לולאה. ':''}עלייה ${nf(t.up)} מ' וירידה ${nf(t.down)} מ' בכיוון אחד${t.chains>1?`. לשביל ${t.chains} קטעים, והקו הראשי הוא ${t.km_main} ק"מ`:''}. בהלוך וחזור, הכפילו.<\/div>
   <div class="k">תחזית ל-7 ימים<\/div><div data-wx="t${t.id}"><\/div>
-  <div class="k">נקודות<\/div>${se.map(([p,c,l])=>`<div class="pt"><span class="dot" style="background:${c}"><\/span><b>${l}<\/b><code dir="ltr">${p[0].toFixed(5)}, ${p[1].toFixed(5)}<\/code><button class="btn sm" data-copy="${p[0].toFixed(5)}, ${p[1].toFixed(5)}">העתקה<\/button><a class="btn sm" href="${gmap(p)}" target="_blank" rel="noopener">ניווט<\/a><\/div>`).join('')}
-  <details><summary>תיאור ה-DOC (באנגלית)<\/summary><div class="en">${esc(t.intro)}<\/div><\/details>
+  <div class="k">נקודות<\/div>${se.map(([p,c,l])=>`<div class="pt"><span class="dot" style="background:${c}"><\/span><b>${l}<\/b><code dir="ltr">${p[0].toFixed(5)}, ${p[1].toFixed(5)}<\/code>${cbtn(p,1)}<\/div>`).join('')}
+  <details><summary>${ic('chevron-left')}תיאור ה-DOC (באנגלית)<\/summary><div class="en">${esc(t.intro)}<\/div><\/details>
   <div class="k">חניוני DOC קרובים להתחלה<\/div><div class="list">${nc.map(({x,i,d})=>`<button data-c="${i}"><span dir="ltr">${esc(x.name)}<\/span><small>${d.toFixed(0)} ק"מ באוויר<\/small><\/button>`).join('')}<\/div>`,'half');
   fit(L.latLngBounds(t.lines.flat()),14);
   bindProfile(t);
@@ -743,18 +881,19 @@ function search(){
     if(k.startsWith(s))sc=3;else if(k.includes(s))sc=2;else if(words.every(w=>k.includes(w)))sc=1.5;else if(words.every(w=>(k+' '+m).includes(w)))sc=1;return {x,sc}}).filter(r=>r.sc).sort((a,b)=>b.sc-a.sc).slice(0,8);
   qres.innerHTML=scored.length?scored.map(({x})=>`<button role="option" data-h="${x.h}"><span class="qi">${ic(x.icon)}<\/span><span><b${x.ltr?' dir="ltr"':''}>${esc(x.name)}<\/b><small dir="auto">${esc(x.sub)}<\/small><\/span><\/button>`).join(''):'<div class="sub" style="padding:10px">לא נמצא. נסו שם באנגלית, למשל Ben Lomond.<\/div>';
   qres.hidden=false;
-  qres.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{qres.hidden=true;q.value='';q.blur();open(b.dataset.h)});
+  qres.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{qres.hidden=true;q.value='';$('qx').hidden=true;q.blur();open(b.dataset.h)});
 }
-q.addEventListener('input',search);
+q.addEventListener('input',()=>{$('qx').hidden=!q.value;search()});
+$('qx').onclick=()=>{q.value='';$('qx').hidden=true;qres.hidden=true;q.focus()};
 q.addEventListener('focus',()=>{if(mobile.matches&&sheet.dataset.state!=='peek')setSheet('peek');if(q.value)search()});
-q.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=qres.querySelector('[data-h]');if(f)f.click()}if(e.key==='Escape'){q.value='';qres.hidden=true;q.blur()}});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=qres.querySelector('[data-h]');if(f)f.click()}if(e.key==='Escape'){q.value='';$('qx').hidden=true;qres.hidden=true;q.blur()}});
 document.addEventListener('click',e=>{if(!e.target.closest('.msearch'))qres.hidden=true});
 
 /* ---------- plan view ---------- */
 function renderPlan(){
   let day=1;
   $('plansub').textContent=part==='all'?`6 שבועות: ${allDays} ימים, ועוד ימי רזרבה למזג אוויר. החלק הצפוני מסומן בצהוב.`:`4 שבועות: ${coreDays} ימים, בלי החלק הצפוני. מ-Christchurch נוסעים ישר ל-Arthur's Pass.`;
-  $('plan').innerHTML=C.plan.map(p=>{const on=inPart(p.p);const s=on?day:null;if(on)day+=p.d;return `<button class="step ${p.p}${on?'':' off'}" data-pr="${p.r}" ${on?'':'disabled'}><div class="days"><span dir="ltr">${on?(p.d>1?`${s}–${s+p.d-1}`:s):'—'}<\/span><small>${p.d} ${p.d>1?'ימים':'יום'}<\/small><\/div><div><h3 dir="ltr">${esc(R[p.r].name)}<\/h3><div>${rich(p.he)}<\/div><small class="more">${(n=>n===1?'שביל אחד':n+' שבילים')(tracks.filter(t=>t.region===p.r).length)} · הצגה במפה ←<\/small><\/div><\/button>`}).join('');
+  $('plan').innerHTML=C.plan.map(p=>{const on=inPart(p.p);const s=on?day:null;if(on)day+=p.d;return `<button class="step ${p.p}${on?'':' off'}" data-pr="${p.r}" ${on?'':'disabled'}><div class="days"><span dir="ltr">${on?(p.d>1?`${s}–${s+p.d-1}`:s):'—'}<\/span><small>${p.d} ${p.d>1?'ימים':'יום'}<\/small><\/div><div><h3 dir="ltr">${esc(R[p.r].name)}<\/h3><div>${rich(p.he)}<\/div><small class="more">${(n=>n===1?'שביל אחד':n+' שבילים')(tracks.filter(t=>t.region===p.r).length)} <span aria-hidden="true">·<\/span> הצגה במפה ${ic('arrow-left')}<\/small><\/div><\/button>`}).join('');
   document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>open('r='+b.dataset.pr));
   bidi($('plan'));
 }
@@ -793,7 +932,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#tbl',tracks.map(t=>({'ש�
 /* van compare */
 const V=[['שכירות, תקציבי','#0f8fc4',5000,7000,'כ-NZ$140 ליום × 42, ועוד ביטוח'],['קנייה, הפסד במכירה','#1f7a5c',2000,4000,'קונים ב-~10,000 ומוכרים ב-6,500–8,000'],['קנייה, עלויות נוספות','#c9a227',600,1500,'בדיקה, ביטוח, רישוי ותיקונים']];
 const vmax=8000;
-document.getElementById('cmp').innerHTML=V.map(([n,c,a,b,s])=>`<div class="row"><span>${n}<br><b dir="ltr">NZ$${a.toLocaleString('en')}–${b.toLocaleString('en')}<\/b><\/span><div class="track"><div class="fill" style="width:${b/vmax*100}%;background:${c}"><\/div><\/div><\/div><div class="row"><span><\/span><span class="sub">${s}<\/span><\/div>`).join('');
+document.getElementById('cmp').innerHTML=V.map(([n,c,a,b,s])=>`<div class="row"><div><b>${n}<\/b> <b dir="ltr" class="amt">NZ$${a.toLocaleString('en')}–${b.toLocaleString('en')}<\/b><div class="sub">${s}<\/div><\/div><div class="track"><div class="fill" style="width:${b/vmax*100}%;background:${c}"><\/div><\/div><\/div>`).join('');
 
 /* tips */
 const TIPS=[
@@ -861,8 +1000,8 @@ function wxHtml(rec,pts){
     if(pr>=25) warns.push(`${ic('triangle-alert','bad')}${dn}: ${Math.round(pr)} מ"מ גשם. נחלים עולים מהר, אל תחצו.`);
     else if(pr>=10) warns.push(`${ic('cloud-rain','warn')}${dn}: ${Math.round(pr)} מ"מ גשם.`);
     if(tmin<=0) warns.push(`${ic('snowflake','cold')}${dn}: ${deg(tmin)}${pts.length>1?' בנקודה הגבוהה':''}, קרה ושלג אפשריים.`);
-    return `<div class="${bad?'warn':''}" title="${t}"><span>${dn}<\/span><b>${WMO(lo.weather_code[i])}<\/b><span class="t">${deg(lo.temperature_2m_max[i])}<small> / ${deg(lo.temperature_2m_min[i])}<\/small><\/span>${pts.length>1?`<span class="hi">${ic('mountain')}${deg(hi.temperature_2m_max[i])} / ${deg(hi.temperature_2m_min[i])}<\/span>`:''}<span class="${pr>=10?'wet':''}">${ic('droplets','wet')}${pr>=0.5?pr.toFixed(0):'0'}<\/span><span>${ic('wind')}${Math.round(g)}<\/span><\/div>`});
-  return `${age>12*36e5?`<div class="stale">${ic('triangle-alert','warn')} תחזית מ${ago(age)}. התחזית למקום הזה אולי השתנתה.<\/div>`:''}<div class="wxs"><div class="wx" dir="rtl">${cells.join('')}<\/div><\/div><div class="sub">${ic('droplets','wet')} גשם במ"מ · ${ic('wind')} משבי רוח בקמ"ש${pts.length>1?` · השורה העליונה ${pts[0].l} (${nf(pts[0].el)} מ'), ${ic('mountain')} ${pts[1].l} (${nf(pts[1].el)} מ')`:''}<\/div>${warns.length?`<div class="warns">${warns.slice(0,5).map(w=>`<div>${w}<\/div>`).join('')}<\/div>`:''}`;
+    return `<div class="${bad?'warn':''}" title="${t}"><span class="d">${dn}<\/span>${WMO(lo.weather_code[i])}<span class="t">${deg(lo.temperature_2m_max[i])}<small> / ${deg(lo.temperature_2m_min[i])}<\/small><\/span>${pts.length>1?`<span class="hi">${ic('mountain')}${deg(hi.temperature_2m_max[i])} / ${deg(hi.temperature_2m_min[i])}<\/span>`:''}<span class="m${pr>=10?' wet':''}">${ic('droplets')}${pr>=0.5?pr.toFixed(0):'0'}<\/span><span class="m">${ic('wind')}${Math.round(g)}<\/span><\/div>`});
+  return `${age>12*36e5?`<div class="stale">${ic('triangle-alert','warn')} תחזית מ${ago(age)}. התחזית למקום הזה אולי השתנתה.<\/div>`:''}<div class="wxs"><div class="wx" dir="rtl">${cells.join('')}<\/div><\/div><div class="wxkey"><span>${ic('droplets','wet')}גשם במ"מ<\/span><span>${ic('wind')}משבי רוח בקמ"ש<\/span>${pts.length>1?`<span>${ic('mountain')}${pts[1].l}, ${nf(pts[1].el)} מ'<\/span><span>שורה עליונה: ${pts[0].l}, ${nf(pts[0].el)} מ'<\/span>`:''}<\/div>${warns.length?`<div class="warns">${warns.slice(0,5).map(w=>`<div>${w.replace(/^(<svg.*?<\/svg>)/,'$1<span>')}<\/span><\/div>`).join('')}<\/div>`:''}`;
 }
 
 /* ---------- where am I: GPS only, no network ---------- */
@@ -884,7 +1023,7 @@ function whereAmI(p,acc){
   const na=nearest(p,[...C.attractions.map((a,i)=>({a,k:'a',i})),...C.gems.map((a,i)=>({a,k:'g',i}))],x=>[x.a.lat,x.a.lng],4);
   layers.sel.clearLayers();
   show(`${head(`דיוק ${nf(acc)} מ'`,ic('locate-fixed','wet')+' אתם כאן')}
-  <div class="pt"><code dir="ltr">${p[0].toFixed(5)}, ${p[1].toFixed(5)}<\/code><button class="btn sm" data-copy="${p[0].toFixed(5)}, ${p[1].toFixed(5)}">העתקה<\/button><button class="btn sm" id="relocate">עדכון מיקום<\/button><\/div>${on}
+  <div class="pt"><code dir="ltr">${p[0].toFixed(5)}, ${p[1].toFixed(5)}<\/code>${cbtn(p)}<button class="btn sm" id="relocate">${ic('refresh-cw')}עדכון<\/button><\/div>${on}
   <div class="k">התחלות שבילים קרובות<\/div><div class="list">${nt.map(({x,d})=>`<button data-t="${x.id}"><span dir="ltr">${esc(x.name)}<\/span><small>${d.toFixed(1)} ק"מ באוויר<\/small><\/button>`).join('')}<\/div>
   <div class="k">חניוני DOC קרובים<\/div><div class="list">${nc.map(({x,i,d})=>`<button data-c="${i}"><span dir="ltr">${esc(x.name)}<\/span><small>${d.toFixed(1)} ק"מ<\/small><\/button>`).join('')}<\/div>
   <div class="k">מקומות קרובים<\/div><div class="list">${na.map(({x,d})=>`<button data-${x.k}="${x.i}"><span>${ic(kind(x.a),x.k==='g'?'gemc':'wet')} ${esc(x.a.n)}<\/span><small>${d.toFixed(0)} ק"מ<\/small><\/button>`).join('')}<\/div>
@@ -911,7 +1050,7 @@ $('locate').onclick=()=>open('me');
 
 /* ---------- network status ---------- */
 const net=$('net');
-function netState(){net.hidden=navigator.onLine;net.textContent='אין רשת'}
+function netState(){net.hidden=navigator.onLine;document.body.classList.toggle('offline',!navigator.onLine)}
 addEventListener('online',netState);addEventListener('offline',netState);netState();
 
 /* ---------- the installed app: service worker, map packs, install ---------- */
@@ -939,11 +1078,14 @@ if(APP&&'serviceWorker' in navigator){
     let dis=null; try{dis=+localStorage.getItem('offdismiss')||0}catch{}
     $('offdot').hidden=!miss.length;
     const on=navigator.onLine;
-    $('dlall').disabled=$('dlall').disabled||!on; $('dlsel').disabled=busy||!on; $('offgo').hidden=!on;
+    $('dlall').disabled=$('dlall').disabled||!on; $('dlsel').disabled=busy||!on;
     if(!on&&!busy) $('dlmsg').textContent='אין רשת. אפשר להוריד מפות כשתחזור קליטה, עדיף ב-Wi-Fi.';
-    $('offbanner').hidden=!miss.length||busy||(Date.now()-dis<3*864e5);
     const iosWeb=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone;
-    $('offmsg').textContent=iosWeb&&n===0?'באייפון: קודם "הוסף למסך הבית", ואז הורידו את המפות מתוך האפליקציה.':!on?(n===0?'אין רשת, והמפות לא שמורות במכשיר.':`אין רשת. ${miss.length} חבילות מפה לא שמורות.`):n===0?`המפות לא שמורות לאופליין. הורדה ב-Wi-Fi: ${mb(tot)}.`:`${miss.length} חבילות מפה לא שמורות.`;
+    OFF={show:!!miss.length&&!busy&&Date.now()-dis>3*864e5,
+      icon:iosWeb&&n===0?'smartphone':!on?'wifi-off':'hard-drive-download',
+      msg:iosWeb&&n===0?'באייפון: קודם "הוסף למסך הבית", ואז הורידו את המפות מתוך האפליקציה.':!on?(n===0?'אין רשת, והמפות לא שמורות במכשיר.':`${miss.length} חבילות מפה לא שמורות.`):n===0?`המפות לא שמורות לאופליין (${mb(tot)}). כדאי להוריד ב-Wi-Fi.`:`${miss.length} חבילות מפה עוד לא שמורות.`,
+      go:iosWeb&&n===0?'איך':on?'הורדה':''};
+    paintOff();
   }
   async function getPack(p,onBytes){
     const r=await fetch('tiles/'+p.file,{cache:'no-store',signal:ctrl.signal}); if(!r.ok) throw new Error('HTTP '+r.status);
@@ -973,15 +1115,13 @@ if(APP&&'serviceWorker' in navigator){
     $('dlmsg').textContent=ctrl.signal.aborted?`ההורדה הופסקה. נשמרו ${n} מתוך ${N} חבילות.`:failed.length?`לא ירדו: ${failed.join(', ')}. נשמרו ${n} מתוך ${N}. נסו שוב כשיש רשת: מה שכבר ירד לא יורד שוב.`:n===N?'כל המפות שמורות. המפה תעבוד גם בלי קליטה.':`נשמרו ${n} מתוך ${N} חבילות. אזורים אחרים יופיעו בלי מפה כשאין רשת.`;
     topo.redraw(); refresh();
   }
-  const openDlg=()=>{dlg.showModal();refresh()};
+  openDlg=()=>{dlg.showModal();refresh()};
   addEventListener('online',refresh);addEventListener('offline',refresh);
   $('offbtn').hidden=false; $('offcardbtn').hidden=false;
   $('offbtn').onclick=openDlg; $('offcardbtn').onclick=openDlg;
   $('offclose').onclick=()=>dlg.close();
   $('dlstop').onclick=()=>ctrl&&ctrl.abort();
   dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-  $('offgo').onclick=openDlg;
-  $('offx').onclick=()=>{try{localStorage.setItem('offdismiss',Date.now())}catch{}$('offbanner').hidden=true};
   $('dlall').onclick=async()=>{const h=await have();fetchPacks(INDEX.packs.filter(p=>h[p.id]!=='ok').map(p=>p.id))};
   $('dlsel').onclick=()=>fetchPacks([...$('packs').querySelectorAll('input:checked')].map(i=>i.value));
   $('dldel').onclick=async()=>{if(!confirm('למחוק את כל המפות השמורות מהמכשיר?'))return;await caches.delete('tiles');await caches.delete('tiles-meta');$('dlmsg').textContent='המפות נמחקו מהמכשיר.';refresh()};

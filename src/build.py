@@ -87,6 +87,8 @@ def page(app):
     h = h.replace("<!--HEAD-->", APP_HEAD if app else ONE_HEAD)
     h = h.replace("<!--LEAFLET-->", '<script src="vendor/leaflet.min.js"></script>' if app else '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>')
     h = icons_in_html(h)
+    assert h.count("<!--STYLE-->") == 1
+    h = h.replace("<!--STYLE-->", (ROOT / "src" / "style.css").read_text())
     assert h.count('<body class="mapmode">') == 1
     h = h.replace('<body class="mapmode">', '<body class="mapmode">\n' + sprite(), 1)
     h = h.replace("__APP__", "true" if app else "false")

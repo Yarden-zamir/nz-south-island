@@ -5,285 +5,26 @@
 <meta name="claude:search" content="Interactive trip planner for a six-week trail running and tramping trip in New Zealand's South Island. A topographic map shows the road route, DOC walking tracks with start and end points, elevation profiles, DOC campsites and attractions; click a track or region to see its details. Below the map are a day plan, a sortable track table, a campervan buy-or-rent comparison and practical tips, in Hebrew.">
 <!--HEAD-->
 <style>
-:root{--check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");color-scheme:light dark;--bg:#ffffff;--ink:#10201c;--mut:#4b5e57;--deep:#0e3b32;--deep-ink:#eaf4ef;--tus:#c9a227;--ice:#0b6f99;--red:#c63b22;--card:#f1f5f3;--line:#d5e0db;--sea:#cfe6ef;--shadow:0 2px 10px #0003;--peek:150px;--tabh:58px}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1714;--ink:#e6efe9;--mut:#a7bab1;--tus:#d8b23a;--ice:#5cc8f2;--red:#ff7a5c;--card:#13251f;--line:#26443c;--sea:#0d2530;--shadow:0 2px 12px #0008}}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Rubik,Assistant,sans-serif;line-height:1.1;margin:0}
-h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:12px}
-a{color:var(--ice)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0}
-.bar .lbl{font-weight:700;color:var(--mut);font-size:14px;margin-inline-end:4px}
-.chip{font:600 15px Assistant,sans-serif;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.chip[aria-pressed=true]{background:var(--deep);color:var(--deep-ink);border-color:var(--deep)}
-.chip[aria-pressed=true]::before{content:'';display:inline-block;width:14px;height:14px;margin-inline-end:5px;vertical-align:-2px;background:currentColor;-webkit-mask:var(--check) center/contain no-repeat;mask:var(--check) center/contain no-repeat}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:#2c8a6f;border-color:#5cc3a0;color:#fff}}
-:root[data-theme=dark] .chip[aria-pressed=true]{background:#2c8a6f;border-color:#5cc3a0;color:#fff}
-button:disabled{opacity:.45;cursor:not-allowed}
-@media(pointer:coarse){.chip,.btn{min-height:44px}.btn.sm{min-height:38px}.leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important}}
-.chip:focus-visible,button:focus-visible,a:focus-visible,tr:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
-.sub{color:var(--mut);font-size:14px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.tag{font-size:13px;font-weight:700;padding:2px 9px;border-radius:6px;background:var(--card);border:1px solid var(--line)}
-.tag.x1{background:var(--tus);color:#1d1500;border-color:var(--tus)}.tag.x2{background:#b8321a;color:#fff;border-color:#b8321a}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
-.stats div{background:var(--card);border-radius:8px;padding:8px}
-.stats b{display:block;font:800 20px Rubik,sans-serif}
-.stats span{font-size:13px;color:var(--mut)}
-.en{direction:ltr;text-align:left;font-size:14px;color:var(--mut);border-inline-start:3px solid var(--line);padding-inline-start:10px;margin:10px 0}
-.pts{display:grid;gap:6px;margin:10px 0}
-.pt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
-.pt .dot{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0006}
-.pt code{direction:ltr;font-size:13px}
-.btn{font:600 14px Assistant,sans-serif;min-height:36px;padding:4px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-.list{display:grid;gap:4px;margin:6px 0 12px}
-.list button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:var(--card);font-size:15px}
-.list button:hover,.list button:focus-visible{outline:2px solid var(--ice)}
-.list small{color:var(--mut)}
-.k{font-weight:700;font-size:14px;color:var(--mut);margin:14px 0 4px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);padding:8px 0}
-.legend .ic{width:16px;height:16px}
-.legend i{outline:1px solid #fff8;display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-inline-end:6px}
-.plan{display:grid;gap:6px}
-.step{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;align-items:start;padding:10px;border-radius:10px;background:var(--card);cursor:pointer;border:0;text-align:start;font:inherit;color:inherit}
-.step:hover{outline:2px solid var(--ice)}
-.step .days{font:800 16px Rubik,sans-serif}
-.step .days small{display:block;font:600 13px Assistant,sans-serif;color:var(--mut)}
-.step.north{border-inline-start:6px solid var(--tus)}.step.core{border-inline-start:6px solid var(--deep)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .step.core{border-inline-start-color:#3fa58a}}:root[data-theme=dark] .step.core{border-inline-start-color:#3fa58a}
-.step.off{opacity:.4}
-.step h3{font-size:18px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
-th{font-size:13px;color:var(--mut);cursor:pointer;white-space:nowrap}
-td.n{direction:ltr;text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
-td.nm{direction:ltr;text-align:right;font-weight:700}
-tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
-.box{background:var(--card);border-radius:10px;padding:16px}
-.box h3{font-size:20px;margin-bottom:8px}
-.box ul{margin:0;padding-inline-start:20px}.box li{margin-bottom:6px}
-.verdict{background:var(--deep);color:var(--deep-ink);border-radius:10px;padding:16px;margin-bottom:14px}
-.verdict b{color:var(--tus)}
-.cmp{display:grid;gap:8px;margin:10px 0}
-.cmp .row{display:grid;grid-template-columns:10em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
-.cmp .track{background:var(--card);border-radius:6px;height:26px;position:relative}
-.cmp .fill{position:absolute;inset-block:0;inset-inline-start:0;border-radius:6px;display:flex;align-items:center;padding-inline:8px;font-weight:700;font-size:13px;color:#fff;white-space:nowrap}
-.src{font-size:13px;color:var(--mut)}
-.src a{color:var(--mut)}
-.leaflet-container{font:14px Assistant,sans-serif}
-.pin{display:grid;place-content:center;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px #0008;font:700 11px Assistant,sans-serif;color:#fff}
-.emo{font-size:20px;line-height:1;filter:drop-shadow(0 1px 1px #0009)}
-.gem{font-size:22px;filter:drop-shadow(0 0 3px #7b4bd6) drop-shadow(0 1px 1px #0009)}
-.tag.gemt{background:#7b4bd6;color:#fff;border-color:#7b4bd6}
-.tent{width:12px;height:12px;background:#7a5a2f;border:2px solid #fff;transform:rotate(45deg);box-shadow:0 1px 3px #0008}
-.lname{background:var(--bg);color:var(--ink);border:0;box-shadow:0 1px 4px #0005;font-weight:700}
-.chip.act{background:var(--tus);color:#1d1500;border-color:var(--tus)}
-.chip[hidden]{display:none}
-.banner{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--deep);color:var(--deep-ink);border-radius:10px;padding:10px 14px;margin:8px 0}
-.banner[hidden]{display:none}
-.banner .btn{background:var(--tus);color:#1d1500;border-color:var(--tus)}
-dialog{border:0;border-radius:14px;padding:0;max-width:min(560px,calc(100vw - 32px));width:100%;background:var(--bg);color:var(--ink);box-shadow:0 10px 40px #0007}
-dialog::backdrop{background:#0008}
-.dlg{padding:18px;display:grid;gap:10px}
-.dlg h2{font-size:24px;margin:0}
-.dlg .x{position:absolute;inset-inline-end:10px;top:10px}
-.packs{display:grid;gap:4px;max-height:42vh;overflow:auto}
-.pack{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:var(--card);font-size:14px}
-.pack .ok{color:#1f9d55;font-weight:800}
-progress{width:100%;height:12px;accent-color:var(--ice)}
-.warns{display:grid;gap:4px;font-size:14px;margin:6px 0}
-.me{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px #1a73e866,0 1px 4px #0008}
-.prog{background:var(--card);border-radius:8px;padding:8px;margin:8px 0}
-.prog .bar2{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px;direction:ltr}
-.prog .bar2 i{display:block;height:100%;background:var(--ice)}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:600}.stack td:empty{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* ---- app shell ---- */
-html{height:100%}
-body{min-height:100%;display:flex;flex-direction:column}
-body.mapmode{height:100dvh;overflow:hidden}
-header.top{position:sticky;top:0;z-index:1100;background:var(--deep);color:var(--deep-ink);padding-top:env(safe-area-inset-top)}
-.tb{display:flex;align-items:center;gap:8px;padding:6px 16px;max-width:1400px;margin:0 auto;min-height:48px}
-.tb h1{font-size:19px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ib{position:relative;font:700 15px Assistant,sans-serif;min-height:40px;min-width:40px;padding:4px 10px;border-radius:999px;border:1.5px solid #ffffff40;background:#ffffff14;color:inherit;cursor:pointer}
-.ib.act{background:var(--tus);color:#1d1500;border-color:var(--tus)}
-.ib[hidden],.net[hidden]{display:none}
-.ib .dot{position:absolute;top:4px;inset-inline-end:4px;width:9px;height:9px;border-radius:50%;background:var(--tus);box-shadow:0 0 0 2px var(--deep)}
-.net{font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;background:#b8321a;color:#fff}
-.tabs{display:flex;max-width:1400px;margin:0 auto;padding:0 8px}
-.tabs a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 4px 9px;color:inherit;text-decoration:none;font-weight:700;font-size:15px;border-bottom:3px solid transparent;opacity:.78}
-.tabs a[aria-current=page]{border-bottom-color:var(--tus);opacity:1}
-.tabs a:focus-visible{outline:3px solid var(--tus);outline-offset:-3px}
-main{flex:1;min-height:0;display:flex;flex-direction:column}
-.view[hidden]{display:none!important}
-.view.page{padding:18px 0 40px}
-.view.page section{padding:26px 0 6px}
-.view.page section:first-child{padding-top:4px}
-.banner{margin:0;border-radius:0;justify-content:center;padding:8px 16px;font-size:14px}
-.banner .x2{background:none;border:0;color:inherit;font-size:20px;cursor:pointer;min-width:40px;min-height:40px}
-/* map view */
-#v-map{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 420px;position:relative}
-.mapwrap{position:relative;min-height:0;z-index:0}
-#map{position:absolute;inset:0;background:var(--sea);direction:ltr}
-.sheet{background:var(--bg);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;min-height:0;z-index:900}
-#panel{overflow:auto;padding:0 18px 24px;flex:1;overscroll-behavior:contain}
-.grab{display:none}
-.ph{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:flex-start;gap:10px;padding:14px 0 10px;margin-bottom:2px}
-.ph>div{flex:1}
-.ph h3{font-size:22px;line-height:1.15;text-align:start;unicode-bidi:plaintext}
-.ph .x{flex:none;width:40px;height:40px;justify-content:center;padding:0;font-size:16px}
-.msearch{position:absolute;top:10px;inset-inline-start:10px;width:min(420px,calc(100% - 76px));z-index:1000}
-.msearch input{width:100%;font:600 16px Assistant,sans-serif;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);box-shadow:var(--shadow)}
-.msearch input:focus{outline:3px solid var(--ice);outline-offset:0}
-.qres{margin-top:6px;background:var(--bg);border-radius:12px;box-shadow:var(--shadow);border:1px solid var(--line);max-height:min(60vh,420px);overflow:auto}
-.qres[hidden]{display:none}
-.qres button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;width:100%;padding:9px 12px;border-bottom:1px solid var(--line)}
-.qres button:hover,.qres button:focus-visible{background:var(--card)}
-.qres b{display:block;font-size:15px;text-align:start}
-.qres small{display:block;color:var(--mut);font-size:13px}
-.qi{font-size:20px;width:26px;text-align:center}
-.mbtns{position:absolute;top:10px;inset-inline-end:10px;display:grid;gap:8px;z-index:1000}
-.fab{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);box-shadow:var(--shadow);font-size:21px;cursor:pointer;display:grid;place-items:center}
-.fab:focus-visible{outline:3px solid var(--ice)}
-.fab.busy{animation:pulse 1s infinite}
-@keyframes pulse{50%{opacity:.45}}
-.layers{position:absolute;top:66px;inset-inline-end:64px;z-index:1001;background:var(--bg);color:var(--ink);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--line);padding:12px 14px;width:min(330px,calc(100% - 84px));max-height:calc(100% - 80px);overflow:auto}
-.layers[hidden]{display:none}
-.layers .k:first-child{margin-top:0}
-.layers .chips{display:flex;flex-wrap:wrap;gap:6px}
-.layers .chip{min-height:36px;font-size:14px;padding:4px 12px}
-.layers label{display:flex;gap:8px;align-items:center;min-height:34px;font-weight:600}
-.legend{display:grid;gap:4px;font-size:14px;padding:4px 0}
-.leaflet-container{font:14px Assistant,sans-serif}
-.leaflet-control-attribution{font-size:11px}
-.hitw{width:100%;height:100%;display:grid;place-items:center}
-.lowz .emo{font-size:13px}.lowz .gem{font-size:14px}path.leaflet-interactive:focus{outline:none}
-.ic{width:1.2em;height:1.2em;vertical-align:-.22em;flex:none;display:inline-block}
-.ic.ok{color:#1f9d55}.ic.alt{color:var(--mut)}.ic.warn{color:#d9822b}.ic.bad{color:#c63b22}.ic.gemc{color:#7b4bd6}.ic.cold{color:#2f80c2}.ic.wet{color:var(--ice)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ic.gemc{color:#b08cf0}}
-.mk{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0b6f99;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px #0008}
-.mk .ic{width:17px;height:17px}
-.mk.gem{background:#7b4bd6}.mk.camp{background:#7a5a2f;width:24px;height:24px}.mk.camp .ic{width:14px;height:14px}
-.lowz .mk{transform:scale(.66)}
-.lh{display:inline-flex;align-items:center;gap:8px}
-.lh .ic{width:1em;height:1em;color:var(--ice)}
-.tb h1 .ic{width:24px;height:24px;color:var(--tus);margin-inline-end:4px;vertical-align:-5px}
-.tabs .ic{width:22px;height:22px}
-.fab .ic{width:22px;height:22px}
-.ib .ic{width:20px;height:20px;vertical-align:-5px}
-.btn .ic,.chip .ic{margin-inline-end:5px}
-.sinput{position:relative}.sinput>.ic{position:absolute;inset-inline-start:12px;top:50%;translate:0 -50%;color:var(--mut);pointer-events:none;width:18px;height:18px}
-.msearch .sinput input{padding-inline-start:38px}
-.filters .sinput{grid-column:1/-1}.filters .sinput input{padding-inline-start:38px}
-.qi{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--ink)}.qi .ic{width:17px;height:17px}
-.wx .wi{width:26px;height:26px;color:var(--ink)}
-.wx .wi.sun{color:#e0a100}
-.wx span .ic{width:13px;height:13px;vertical-align:-2px;margin-inline-end:2px}
-.warns .ic{margin-inline-end:4px}
-.mapnote{position:absolute;top:66px;inset-inline-start:10px;z-index:1000;background:#b8321a;color:#fff;font-weight:700;font-size:14px;padding:6px 12px;border-radius:10px;box-shadow:var(--shadow);max-width:calc(100% - 84px)}
-.mapnote[hidden]{display:none}
-.stale{background:#fff3cd;color:#5c4400;border-radius:8px;padding:6px 10px;font-weight:700;font-size:14px;margin:6px 0}
-.stats b.tm{font-size:15px;line-height:1.25}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.acts .btn{min-height:44px;font-size:15px;padding:6px 14px}
-.btn.pri{background:var(--deep);color:var(--deep-ink);border-color:var(--deep)}
-.btn.sm{min-height:34px;font-size:13px;padding:2px 10px}
-.btn.x{font-size:16px}
-.note{font-size:16px;margin:10px 0}
-.quick{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
-.quick .btn{min-height:42px;font-size:15px}
-details{margin:10px 0}
-summary{cursor:pointer;font-weight:700;color:var(--mut);min-height:36px;display:flex;align-items:center}
-.profw{margin:8px 0 6px;touch-action:none}
-.prof{width:100%;height:96px;display:block;cursor:crosshair;background:var(--card);border-radius:8px}
-.profl{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);margin-top:3px}
-.profl #profv{color:var(--ink);font-weight:700;text-align:center}
-.wxs{overflow-x:auto;margin:8px -2px}
-.wx{display:grid;grid-template-columns:repeat(7,minmax(58px,1fr));gap:4px;min-width:min-content}
-.wx div{background:var(--card);border-radius:8px;padding:6px 2px;text-align:center;font-size:13px;line-height:1.35;display:flex;flex-direction:column;align-items:center}
-.wx b{font-size:20px;line-height:1.2}
-.wx .t{font-weight:800;font-size:16px}.wx .t small{font-weight:600;color:var(--mut)}
-.wx .hi{font-size:11px;color:var(--mut)}
-.wx .wet{color:var(--ice);font-weight:800}
-.wx .warn{box-shadow:inset 0 0 0 2px var(--red)}
-.list button{min-height:44px;align-items:center}
-.list button span[dir=ltr]{text-align:start}
-.step{width:100%}
-.step h3{text-align:start}
-.step .more{display:block;color:var(--ice);font-weight:700;margin-top:4px}
-.step:disabled{cursor:default}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;background:var(--deep);color:var(--deep-ink);border-radius:12px;padding:14px 16px;margin:12px 0}
-.figs b{display:block;font:800 26px/1.1 Rubik,sans-serif;color:var(--tus)}
-.figs span{font-size:13px;opacity:.9}
-.seg{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
-.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
-.filters input,.filters select{font:600 15px Assistant,sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
-.offcard{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{content:' ▼'}
-@media(max-width:900px){
-  .tb h1{font-size:17px}
-  .tabs{position:fixed;bottom:0;left:0;right:0;z-index:1100;max-width:none;background:var(--deep);padding:0 0 env(safe-area-inset-bottom);box-shadow:0 -2px 12px #0005}
-  .tabs a{flex-direction:column;gap:0;font-size:12px;padding:6px 2px 7px;border-bottom:0;border-top:3px solid transparent;min-height:var(--tabh)}
-  .tabs a span{font-size:20px;line-height:1.2}
-  .tabs a[aria-current=page]{border-top-color:var(--tus)}
-  main{padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom))}
-  #v-map{display:block}
-  .mapwrap{position:absolute;inset:0}
-  .sheet{position:absolute;left:0;right:0;bottom:0;height:var(--peek);border:0;border-radius:18px 18px 0 0;box-shadow:0 -4px 22px #0006;transition:height .22s ease}
-  .sheet.drag{transition:none}
-  .sheet[data-state=half]{height:52%}
-  .sheet[data-state=full]{height:calc(100% - 62px)}
-  .grab{display:grid;place-items:center;width:100%;height:26px;border:0;background:none;cursor:grab;touch-action:none;flex:none}
-  .grab i{width:44px;height:5px;border-radius:3px;background:var(--line)}
-  #panel{padding:0 16px 20px}
-  .ph{padding-top:2px}
-  .ph h3{font-size:20px}
-  .leaflet-bottom{bottom:calc(var(--peek) - 6px)}
-  .msearch{width:calc(100% - 76px)}
-  .filters{grid-template-columns:1fr 1fr}
-  .filters input{grid-column:1/-1}
-  .step{grid-template-columns:4.6em minmax(0,1fr)}
-}
-.tcards{display:none}
-.tcard{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border-radius:10px;background:var(--card);width:100%}
-.tcard:focus-visible{outline:3px solid var(--ice)}
-.tcard b{font-size:16px;text-align:start}
-.tcard .tag{align-self:start}
-.tcard small{grid-column:1/-1;color:var(--mut);font-size:13px}
-.tcard .num{grid-column:1/-1;font-size:14px;font-variant-numeric:tabular-nums}
-@media(max-width:700px){#tblwrap{display:none}.tcards{display:grid;gap:6px}}
-@media(max-width:600px){.stack tr{background:var(--card);border-radius:10px;padding:10px 12px!important;margin-bottom:8px}.stack td{direction:rtl!important;text-align:start!important}.stack tbody{display:grid}}
-@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.banner{flex-wrap:nowrap;justify-content:space-between;text-align:start;gap:8px;padding:6px 8px 6px 12px}.banner .btn{flex:none}.acts .btn{flex:1 1 auto;justify-content:center}}
-@media(display-mode:standalone){body{overscroll-behavior:none}}
+<!--STYLE-->
 </style>
 </head>
 <body class="mapmode">
-<header class="top">
-<div class="tb">
-<h1>{{mountain-snow}}האי הדרומי</h1>
-<span class="net" id="net" hidden role="status"></span>
-<button class="ib act" id="install" hidden>{{smartphone}} התקנה</button>
-<button class="ib" id="offbtn" hidden aria-label="מפות אופליין" title="מפות אופליין">{{hard-drive-download}}<span class="dot" id="offdot" hidden></span></button>
-</div>
 <nav class="tabs" aria-label="מסכים">
-<a href="#" data-view="map" aria-current="page">{{map}}מפה</a>
-<a href="#plan" data-view="plan">{{calendar-days}}תוכנית</a>
-<a href="#tracks" data-view="tracks">{{footprints}}שבילים</a>
-<a href="#info" data-view="info">{{info}}מידע</a>
+<span class="brand">{{mountain-snow}}האי הדרומי</span>
+<a href="#" data-view="map" aria-current="page">{{map}}<span>מפה</span></a>
+<a href="#plan" data-view="plan">{{calendar-days}}<span>תוכנית</span></a>
+<a href="#tracks" data-view="tracks">{{footprints}}<span>שבילים</span></a>
+<a href="#info" data-view="info">{{info}}<span>מידע</span></a>
 </nav>
-</header>
-<div class="banner" id="offbanner" hidden><span id="offmsg"></span><button class="btn" id="offgo">הורדה</button><button class="x2" id="offx" aria-label="לא עכשיו">{{x}}</button></div>
-<div class="banner" id="updbanner" hidden><span>יש גרסה חדשה של האפליקציה.</span><button class="btn" onclick="location.reload()">רענון</button></div>
+<div class="netpill" id="net" hidden role="status">{{wifi-off}}אין רשת</div>
+<div class="toast" id="updbanner" hidden role="status"><span>יש גרסה חדשה של האפליקציה.</span><button class="btn acc sm" onclick="location.reload()">{{refresh-cw}}רענון</button></div>
 <main>
 <section class="view" id="v-map" aria-label="מפה">
 <div class="mapwrap">
 <div id="map" role="application" aria-label="מפת השבילים"></div>
-<div class="msearch"><div class="sinput">{{search}}<input id="q" type="search" enterkeyhint="search" placeholder="חיפוש שביל, חניון, מקום או אזור" autocomplete="off" aria-label="חיפוש שביל, חניון, מקום או אזור"></div><div class="qres" id="qres" hidden role="listbox" aria-label="תוצאות חיפוש"></div></div>
+<div class="msearch"><div class="sinput">{{search}}<input id="q" type="search" enterkeyhint="search" placeholder="חיפוש שביל, חניון, מקום או אזור" autocomplete="off" aria-label="חיפוש שביל, חניון, מקום או אזור"><button class="qx" id="qx" hidden aria-label="ניקוי החיפוש">{{x}}</button></div><div class="qres" id="qres" hidden role="listbox" aria-label="תוצאות חיפוש"></div></div>
 <div class="mapnote" id="mapnote" hidden role="status"></div>
-<div class="mbtns"><button class="fab" id="locate" aria-label="איפה אני" title="איפה אני">{{locate-fixed}}</button><button class="fab" id="layersbtn" aria-label="שכבות ומקרא" title="שכבות ומקרא" aria-expanded="false" aria-controls="layers">{{layers}}</button></div>
+<div class="mbtns"><button class="fab" id="locate" aria-label="איפה אני" title="איפה אני">{{locate-fixed}}</button><button class="fab" id="layersbtn" aria-label="שכבות ומקרא" title="שכבות ומקרא" aria-expanded="false" aria-controls="layers">{{layers}}</button><button class="fab" id="offbtn" hidden aria-label="מפות שמורות לאופליין" title="מפות שמורות לאופליין">{{hard-drive-download}}<span class="dot" id="offdot" hidden></span></button></div>
 <div class="layers" id="layers" hidden role="dialog" aria-label="שכבות ומקרא">
 <div class="k">רקע</div>
 <label><input type="radio" name="basemap" value="topo" checked> מפה טופוגרפית Topo50 (גם בלי רשת)</label>
@@ -300,11 +41,11 @@ th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{co
 <div class="chips"><button class="chip" data-part="all" aria-pressed="true">6 שבועות</button><button class="chip" data-part="core" aria-pressed="false">4 שבועות</button></div>
 <div class="k">מקרא</div>
 <div class="legend">
-<span><i style="background:#1f7a5c"></i>שביל רגיל · <i style="background:#c9a227"></i>קשה · <i style="background:#c63b22"></i>אקסטרים</span>
-<span><i style="background:#7b4bd6"></i>שביל נסתר (קו מקווקו)</span>
-<span><i style="background:#0e3b32"></i>דרך הנסיעה · <i style="background:#c9a227"></i>הרחבה צפונה</span>
-<span><b style="color:#1f9d55">●</b> התחלת שביל · <b style="color:#c63b22">●</b> סוף · <b style="color:#1a73e8">●</b> אתם</span>
-<span class="lh"><span class="mk camp" style="display:inline-grid">{{tent}}</span>חניון DOC <span class="mk" style="display:inline-grid;width:24px;height:24px">{{star}}</span>אטרקציה <span class="mk gem" style="display:inline-grid;width:24px;height:24px">{{gem}}</span>נסתר</span>
+<div class="row"><i style="background:#1f7a5c"></i>רגיל <i style="background:#c9a227"></i>קשה <i style="background:#c63b22"></i>אקסטרים</div>
+<div class="row"><i style="background:repeating-linear-gradient(90deg,#7b4bd6 0 7px,transparent 7px 11px)"></i>שביל נסתר</div>
+<div class="row"><i style="background:#0e3b32"></i>דרך הנסיעה <i style="background:#c9a227"></i>הרחבה צפונה</div>
+<div class="row"><span class="dotc" style="background:#1f9d55"></span>התחלה <span class="dotc" style="background:#c63b22"></span>סוף <span class="dotc" style="background:#1a73e8"></span>אתם</div>
+<div class="row"><span class="mk camp inl">{{tent}}</span>חניון DOC <span class="mk inl">{{star}}</span>אטרקציה <span class="mk gem inl">{{gem}}</span>נסתר</div>
 </div>
 <div class="k">תצוגה</div>
 <div class="chips"><button class="chip" data-theme-set="" aria-pressed="true">{{sun-moon}}אוטומטי</button><button class="chip" data-theme-set="light" aria-pressed="false">{{sun}}בהיר</button><button class="chip" data-theme-set="dark" aria-pressed="false">{{moon}}כהה</button></div>
@@ -326,7 +67,7 @@ th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{co
 <div class="plan" id="plan"></div></section>
 <section id="gems-s"><h2 class="lh">{{gem}}מקומות נסתרים</h2>
 <p class="sub">מקומות שמקומיים ובלוגרים ממליצים עליהם, ושרוב המטיילים מפספסים. חלקם שבילים עם קו מה-DOC, וחלקם נקודות. לחצו כדי לראות במפה.</p>
-<div class="list" id="gemlist" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))"></div>
+<div class="list" id="gemlist"></div>
 <p class="src">מקורות: <a href="https://www.wanaka.co.nz/wanaka-stories/hawea-hikes/">Wānaka: Hāwea hikes</a>, <a href="https://wanakalakeswimmers.wordpress.com/places-to-swm/">Wanaka Lake Swimmers</a>, <a href="https://jessandbentravel.com/ben-ohau-hike-greta-track/">Ben Ōhau / Greta Track</a>, <a href="https://www.tripideas.nz/place/borland-road">Borland Road</a>, <a href="https://www.tripideas.nz/blog/the-stunning-southern-scenic-route-the-best-of-fiordland">Southern Scenic Route</a>, <a href="https://www.abeltasman.com/nelson-tasman/golden-bay/">Golden Bay</a>, <a href="https://www.firstlighttravel.com/blog/what-to-do-in-nelson-tasman-region">Nelson Tasman hidden gems</a>, <a href="https://www.nzherald.co.nz/travel/new-zealands-best-natural-hot-springs-free-spas-and-luxury-soaks/GTWSVKNQFQUAAKKQ74VLIHUDDY/">NZ Herald: hot springs</a>, <a href="https://www.rankers.co.nz/regions/canterbury/filters/location~arthurs-pass">Rankers: Arthur's Pass</a>, <a href="https://en.wikipedia.org/wiki/Mount_Somers_/_Te_Kiekie">Mount Somers</a>. המיקומים מ-OpenStreetMap ומה-DOC.</p></section>
 </div></section>
 <section class="view page" id="v-tracks" hidden aria-label="שבילים"><div class="wrap">
@@ -347,9 +88,9 @@ th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{co
 </section></div></section>
 <section class="view page" id="v-info" hidden aria-label="מידע"><div class="wrap">
 <section id="offline-s"><h2 class="lh">{{hard-drive-download}}אופליין</h2>
-<div class="box"><p class="offcard"><span id="offcard">באתר: הדף נשמר בדפדפן. כדי לשמור גם את המפות, התקינו את האפליקציה.</span> <button class="btn pri" id="offcardbtn" hidden>ניהול המפות השמורות</button></p>
+<div class="box"><div class="offcard"><span id="offcard">באתר: הדף נשמר בדפדפן. כדי לשמור גם את המפות, התקינו את האפליקציה.</span><span class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" id="install" hidden>{{smartphone}}התקנת האפליקציה</button><button class="btn pri" id="offcardbtn" hidden>{{hard-drive-download}}ניהול המפות השמורות</button></span></div>
 <p class="sub">בלי רשת עובדים: כל הדף, השבילים, החניונים, התוכנית, קובצי ה-GPX, "איפה אני" (ה-GPS לא צריך רשת), והתחזית האחרונה שנטענה לכל מקום. מחוץ לאזורים השמורים, המפה מגדילה את האריח השמור הקרוב. תצלומי האוויר וקישורי ה-DOC צריכים רשת.</p>
-<p class="sub">אנדרואיד: כפתור "התקנה" למעלה, או "התקנת אפליקציה" בתפריט של Chrome.</p><p class="sub ioshint" hidden>אייפון: ב-Safari לחצו על "שיתוף" ואז "הוסף למסך הבית".</p></div></section>
+<p class="sub">אנדרואיד: "התקנת האפליקציה" כאן, או "התקנת אפליקציה" בתפריט של Chrome.</p><p class="sub ioshint" hidden>אייפון: ב-Safari לחצו על "שיתוף" ואז "הוסף למסך הבית".</p></div></section>
 <section id="van"><h2 class="lh">{{caravan}}ואן: לקנות או לשכור</h2>
 <div class="verdict">🟢 <b>אם יש סיכוי טוב שתישארו 6 שבועות או יותר, קנו.</b> קנו ואן עם green warrant, עשו בדיקה לפני הקנייה, ועדיף לקנות מסוחר עם התחייבות לקנייה חוזרת (buyback). אם אתם בטוחים שזה 4–5 שבועות, שכרו.</div>
 <div class="cmp" id="cmp"></div>
@@ -410,16 +151,16 @@ th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{co
 </section>
 </div></section>
 </main>
-<dialog id="offdlg" aria-labelledby="offh"><div class="dlg" style="position:relative">
-<button class="btn x" id="offclose" aria-label="סגירה">{{x}}</button>
+<dialog id="offdlg" aria-labelledby="offh"><div class="dlg">
+<button class="btn icon x" id="offclose" aria-label="סגירה">{{x}}</button>
 <h2 id="offh" class="lh">{{hard-drive-download}}אופליין</h2>
 <p class="sub" id="offstate"></p>
-<p class="stale ioshint" hidden>באייפון: קודם פתחו את האתר ב-Safari, לחצו "שיתוף" ואז "הוסף למסך הבית". הורידו את המפות מתוך האפליקציה שעל המסך, כי ל-Safari ולאפליקציה יש אחסון נפרד.</p>
+<p class="stale ioshint" hidden>{{smartphone}}באייפון: קודם פתחו את האתר ב-Safari, לחצו "שיתוף" ואז "הוסף למסך הבית". הורידו את המפות מתוך האפליקציה שעל המסך, כי ל-Safari ולאפליקציה יש אחסון נפרד.</p>
 <div class="k">מפות Topo50 לפי אזור</div>
 <div class="packs" id="packs"></div>
-<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="dlall">הורדת כל המפות</button><button class="btn" id="dlsel">הורדת המסומנות</button><button class="btn" id="dldel">{{trash-2}}מחיקת המפות</button></div>
+<div class="row"><button class="btn pri" id="dlall">{{download}}הורדת כל המפות</button><button class="btn" id="dlsel">הורדת המסומנות</button><button class="btn ghost" id="dldel">{{trash-2}}מחיקה</button></div>
 <progress id="dlprog" value="0" max="1" hidden></progress>
-<button class="btn" id="dlstop" hidden>ביטול ההורדה</button>
+<button class="btn" id="dlstop" hidden>{{x}}ביטול ההורדה</button>
 <p class="sub" id="dlmsg" aria-live="polite"></p>
 <p class="sub" id="storage"></p>
 

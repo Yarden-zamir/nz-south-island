@@ -59,7 +59,8 @@ with sync_playwright() as p:
     ok(page.locator("#offbtn").is_visible(), "offline button visible")
     manifest = page.evaluate("fetch('manifest.webmanifest').then(r => r.json())")
     ok(manifest["display"] == "standalone" and any(i["sizes"] == "512x512" for i in manifest["icons"]), "manifest is installable")
-    ok(page.locator("#offbanner").is_visible(), "banner asks to download maps")
+    page.wait_for_selector("#offslot .offhint", state="attached", timeout=15000)
+    ok("לא שמורות" in page.inner_text("#offslot"), "the sheet offers to download the maps")
 
     # tap a track on the map: the sheet opens with its details, and Back closes it
     tid = page.evaluate("DATA.tracks.find(t => t.name.startsWith('Roys Peak')).id")
@@ -77,6 +78,21 @@ with sync_playwright() as p:
     page.go_back()
     page.wait_for_timeout(600)
     ok(page.evaluate("document.getElementById('sheet').dataset.state") == "peek", "Back closes the track")
+
+    # the sheet follows a finger from anywhere on it, not only the handle
+    cdp = ctx.new_cdp_session(page)
+    box = page.locator("#sheet").bounding_box()
+    y0 = box["y"] + 110
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": 200, "y": y0}]})
+    for i in range(1, 13):
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": 200, "y": y0 - 30 * i}]})
+        page.wait_for_timeout(16)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    page.wait_for_timeout(500)
+    ok(page.evaluate("document.getElementById('sheet').dataset.state") != "peek", "dragging the body of the sheet opens it")
+    cdp.detach()
+    page.evaluate("history.pushState(null, '', '#'); dispatchEvent(new PopStateEvent('popstate'))")
+    page.wait_for_timeout(400)
 
     # download a few packs through the dialog
     page.click("#offbtn")

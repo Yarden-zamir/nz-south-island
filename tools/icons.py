@@ -16,7 +16,8 @@ NAMES = """map calendar-days footprints info mountain-snow hard-drive-download d
 navigation-2 share-2 external-link copy refresh-cw x search tent star gem caravan sun moon sun-moon cloud cloud-sun
 cloud-fog cloud-drizzle cloud-rain cloud-snow cloud-lightning droplets wind mountain snowflake triangle-alert
 circle-alert circle-check circle check arrow-left lightbulb book-open backpack house flag telescope sparkles flashlight
-plane-landing binoculars fish bird bath sailboat ship waves zap eye compass landmark trash-2 map-pin route""".split()
+plane-landing binoculars fish bird bath sailboat ship waves zap eye compass landmark trash-2 map-pin route wifi-off
+chevron-left""".split()
 
 out = pathlib.Path(__file__).resolve().parent.parent / "src" / "icons"
 out.mkdir(exist_ok=True)
