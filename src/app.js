@@ -51,7 +51,7 @@ const LINZ='https://basemaps.linz.govt.nz/v1/tiles/';
 /* LINZ wants an API key for tiles outside its CDN cache. Like the LINZ basemaps site, make a temporary key from a
    ULID (valid for 90 days from its time). Saved packs are stored without the key, and the worker ignores it. */
 const KEY=(()=>{const A='0123456789abcdefghjkmnpqrstvwxyz';let t=Date.now(),s='';for(let i=0;i<10;i++){s=A[t%32]+s;t=Math.floor(t/32)}const r=crypto.getRandomValues(new Uint8Array(16));for(const b of r)s+=A[b%32];return 'c'+s})();
-const topo=L.tileLayer(LINZ+'topo-raster/WebMercatorQuad/{z}/{x}/{y}.webp?api='+KEY,{maxZoom:17,attribution:'NZ Topo50 © <a href="https://www.linz.govt.nz/">LINZ</a> CC BY 4.0 · DOC'}).addTo(map);
+const topo=L.tileLayer(LINZ+'topo-raster/WebMercatorQuad/{z}/{x}/{y}.webp?api='+KEY,{maxZoom:17,attribution:'NZ Topo50 © <a href="https://www.linz.govt.nz/">LINZ</a> CC BY 4.0 · DOC · © <a href="https://www.openstreetmap.org/copyright">OSM</a>'}).addTo(map);
 let noteT=0;
 function mapNote(t){const n=$('mapnote');n.textContent=t;n.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>n.hidden=true,5000)}
 const aerial=L.tileLayer(LINZ+'aerial/WebMercatorQuad/{z}/{x}/{y}.webp?api='+KEY,{maxZoom:18,attribution:'© <a href="https://www.linz.govt.nz/">LINZ</a> CC BY 4.0'});
@@ -96,6 +96,8 @@ document.addEventListener('click',e=>{if(!lyr.hidden&&!lyr.contains(e.target)&&e
 document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{
   const on=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',on); const l=layers[b.dataset.layer];
   on?l.addTo(map):map.removeLayer(l);
+  if(b.dataset.layer==='van') $('vkrow').hidden=!on;
+  renderExtra();
 }));
 document.querySelectorAll('[name=basemap]').forEach(r=>r.onchange=()=>{if(r.value==='aerial'){map.removeLayer(topo);aerial.addTo(map)}else{map.removeLayer(aerial);topo.addTo(map)}});
 document.querySelectorAll('[data-part]').forEach(b=>b.addEventListener('click',()=>{
@@ -196,6 +198,7 @@ function apply(h){
   if(k==='r'&&R[v]) return selectRegion(v);
   if(k==='a'&&C.attractions[+v]) return selectAttr(C.attractions[+v]);
   if(k==='g'&&C.gems[+v]) return selectAttr(C.gems[+v],true);
+  if(k==='h'||k==='f'||k==='p'){X.ready.then(()=>{if(location.hash.slice(1)!==h)return;k==='h'?selectHut(+v):k==='f'?selectFree(+v):selectPoi(+v)});return}
   clearSel();
 }
 addEventListener('popstate',()=>apply(location.hash.slice(1)));
@@ -279,6 +282,7 @@ function selectTrack(t){
   <div class="k">תחזית ל-7 ימים</div><div data-wx="t${t.id}"></div>
   <div class="k">נקודות</div>${se.map(([p,c,l])=>`<div class="pt"><span class="dot" style="background:${c}"></span><b>${l}</b><code dir="ltr">${p[0].toFixed(5)}, ${p[1].toFixed(5)}</code>${cbtn(p,1)}</div>`).join('')}
   <details><summary>${ic('chevron-left')}תיאור ה-DOC (באנגלית)</summary><div class="en">${esc(t.intro)}</div></details>
+  ${hutsOnTrack(t)}
   <div class="k">חניוני DOC קרובים להתחלה</div><div class="list">${nc.map(({x,i,d})=>`<button data-c="${i}"><span dir="ltr">${esc(x.name)}</span><small>${d.toFixed(0)} ק"מ באוויר</small></button>`).join('')}</div>`,'half');
   fit(L.latLngBounds(t.lines.flat()),14);
   bindProfile(t);
@@ -318,6 +322,7 @@ function selectRegion(r){
   const pl=C.plan.find(p=>p.r===r);
   show(`${head(R[r].part==='north'?'אזור · הרחבה צפונה':'אזור',esc(R[r].name),true)}${pl?`<p class="note">${rich(pl.he)}</p>`:''}
   <div class="k">שבילים</div><div class="list">${ts.map(t=>`<button data-t="${t.id}"><span dir="ltr">${t.gem?ic('gem','gemc')+' ':''}${esc(t.name)}</span><small>${t.km_doc} ק"מ · ↗${nf(t.up)} · ${XL[t.x]}</small></button>`).join('')||'<span class="sub">אין</span>'}</div>
+  ${hutsInRegion(ts)}
   ${gs.length?`<div class="k">${ic('gem','gemc')} מקומות נסתרים</div><div class="list">${gs.map(({a,i})=>`<button data-g="${i}"><span>${ic(kind(a),'gemc')} ${esc(a.n)}</span></button>`).join('')}</div>`:''}
   ${as.length?`<div class="k">אטרקציות</div><div class="list">${as.map(({a,i})=>`<button data-a="${i}"><span>${ic(kind(a),'wet')} ${esc(a.n)}</span></button>`).join('')}</div>`:''}
   ${cs.length?`<div class="k">חניוני DOC באזור</div><div class="list">${cs.map(({x,i,d})=>`<button data-c="${i}"><span dir="ltr">${esc(x.name)}</span><small>${d.toFixed(0)} ק"מ</small></button>`).join('')}</div>`:''}
@@ -357,6 +362,128 @@ $('qx').onclick=()=>{q.value='';$('qx').hidden=true;qres.hidden=true;q.focus()};
 q.addEventListener('focus',()=>{if(mobile.matches&&sheet.dataset.state!=='peek')setSheet('peek');if(q.value)search()});
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=qres.querySelector('[data-h]');if(f)f.click()}if(e.key==='Escape'){q.value='';$('qx').hidden=true;qres.hidden=true;q.blur()}});
 document.addEventListener('click',e=>{if(!e.target.closest('.msearch'))qres.hidden=true});
+
+/* ---------- more layers: DOC huts, freedom camping, and van services from OpenStreetMap ---------- */
+const X={huts:[],free:[],poi:[]};
+const VK={dump:['arrow-down-to-line','ריקון שירותים','#6b4f2a'],water:['glass-water','מים לשתייה','#0b6f99'],toilet:['toilet','שירותים ציבוריים','#4b6a8a'],shower:['shower-head','מקלחות','#0f8b8d'],laundry:['washing-machine','מכבסה','#5b5fc7'],fuel:['fuel','תחנת דלק','#c2410c'],food:['shopping-cart','סופרמרקט','#15803d'],park:['tent-tree','חניון פרטי','#0e7490']};
+const vkOn=new Set(['dump','water','toilet','shower','laundry','fuel','food']);
+const HK={'Basic/Bivvy Hut':'ביבק או בקתה בסיסית','Standard Hut':'בקתה רגילה','Serviced Hut':'בקתה עם שירותים','Serviced-Alpine Hut':'בקתה אלפינית עם שירותים','Great Walk Hut':'בקתת Great Walk'};
+/* what covers a night, from the hut's type in DOC's data */
+function hutCost(h){const k=h.k||'';if(/Great Walk/.test(k))return ['הזמנה מראש (Great Walk)','bad'];if(h.book)return ['הזמנה מראש','warn'];if(/Basic/.test(k))return ['חינם','ok'];return ['מנוי או כרטיס','alt']}
+const FREE_C=[[/self.?contained/i,'רק לרכב self-contained'],[/no more than (4|four) nights/i,'עד 4 לילות בחודש קלנדרי'],[/maximum of 2 nights/i,'עד 2 לילות בחודש קלנדרי'],[/5\.00 ?pm to 9/i,'רק בין 17:00 ל-9:00'],[/1 November to 30 April/i,'ההגבלות חלות בין 1 בנובמבר ל-30 באפריל'],[/tenting only/i,'רק לאוהלים']];
+const freeCond=c=>{for(const [re,he] of FREE_C) if(re.test(c)) return esc(he); return `<span dir="ltr">${esc(c)}</span>`};
+const poiName=p=>p.name||p.brand||VK[p.k][1];
+layers.huts=L.layerGroup().addTo(map); layers.stay=L.layerGroup(); layers.van=L.layerGroup();
+const mkCache=new Map();
+function mk(key,ll,cls,icon,size,go,title){
+  let m=mkCache.get(key);
+  if(!m){m=L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="hitw"><div class="mk ${cls}">${ic(icon)}</div></div>`,iconSize:[size,size],iconAnchor:[size/2,size/2]}),title,keyboard:false});m.on('click',e=>{L.DomEvent.stop(e);open(go)});mkCache.set(key,m)}
+  return m;
+}
+let zoomHint=0;
+function renderExtra(){
+  if(!X.huts.length) return;
+  const z=map.getZoom(), b=map.getBounds().pad(.25);
+  const fill=(layer,minZ,list)=>{layer.clearLayers();if(!map.hasLayer(layer)||z<minZ)return 0;let n=0;for(const [o,make] of list){if(n>=450)break;if(b.contains([o.lat,o.lng])){make().addTo(layer);n++}}return n};
+  fill(layers.huts,9,X.huts.map((h,i)=>[h,()=>mk('h'+i,[h.lat,h.lng],'hut'+(h.open?'':' closed'),'house',34,'h='+i,h.n)]));
+  fill(layers.stay,9,[...X.free.map((f,i)=>[f,()=>mk('f'+i,[f.lat,f.lng],f.t==='Prohibited'?'ban':'free',f.t==='Prohibited'?'ban':'caravan',32,'f='+i,f.n)]),
+    ...X.poi.map((p,i)=>[p,i]).filter(([p])=>p.k==='park').map(([p,i])=>[p,()=>mk('p'+i,[p.lat,p.lng],'v park','tent-tree',30,'p='+i,poiName(p))])]);
+  fill(layers.van,11,X.poi.map((p,i)=>[p,i]).filter(([p])=>p.k!=='park'&&vkOn.has(p.k)).map(([p,i])=>[p,()=>mk('p'+i,[p.lat,p.lng],'v '+p.k,VK[p.k][0],30,'p='+i,poiName(p))]));
+  const want=[[layers.huts,9,'בקתות'],[layers.stay,9,'מקומות לינה'],[layers.van,11,'שירותי ואן']].filter(([l,mz])=>map.hasLayer(l)&&z<mz);
+  if(want.length&&Date.now()-zoomHint>15000){zoomHint=Date.now();mapNote(`התקרבו במפה כדי לראות ${want.map(w=>w[2]).join(' ו')}.`)}
+}
+map.on('moveend',renderExtra);
+document.querySelectorAll('[data-vk]').forEach(b=>b.onclick=()=>{const k=b.dataset.vk;vkOn.has(k)?vkOn.delete(k):vkOn.add(k);b.setAttribute('aria-pressed',vkOn.has(k));renderExtra()});
+const nearestOf=(p,list,n)=>list.map((o,i)=>({o,i,d:hav(p,[o.lat,o.lng])})).sort((a,b)=>a.d-b.d).slice(0,n);
+const kmTxt=d=>d<1?`${Math.round(d*1000)} מ'`:`${d<10?d.toFixed(1):Math.round(d)} ק"מ`;
+const tag=(t,c='')=>`<span class="tag ${c}">${t}</span>`;
+function hutRow(h,i,extra){const [c,cls]=hutCost(h);return `<button data-go="h=${i}"><span>${ic('house','hutc')}<span dir="ltr">${esc(h.n)}</span></span><small>${extra?extra+' · ':''}${h.b?h.b+' מיטות · ':''}${c}</small></button>`}
+/* huts within a kilometre of a track, in walking order */
+function hutsOnTrack(t){
+  if(!X.huts.length) return '';
+  const out=[];
+  X.huts.forEach((h,i)=>{let best=1e9,at=0;t.main.forEach((q,j)=>{const d=hav([h.lat,h.lng],q);if(d<best){best=d;at=j}});
+    if(best>1) for(const l of t.lines.slice(1)) for(const q of l) best=Math.min(best,hav([h.lat,h.lng],q));
+    if(best<=1) out.push({h,i,km:t.cum[at]})});
+  if(!out.length) return '';
+  out.sort((a,b)=>a.km-b.km);
+  return `<div class="k">בקתות על השביל</div><div class="list">${out.map(({h,i,km})=>hutRow(h,i,`ק"מ ${km.toFixed(1)}`)).join('')}</div>`;
+}
+function hutsInRegion(ts){
+  if(!X.huts.length||!ts.length) return '';
+  const pts=ts.flatMap(t=>t.lines.flat().filter((_,j)=>j%3===0));
+  const out=X.huts.map((h,i)=>({h,i,d:Math.min(...pts.map(q=>hav([h.lat,h.lng],q)))})).filter(x=>x.d<=1).sort((a,b)=>a.h.n.localeCompare(b.h.n)).slice(0,20);
+  return out.length?`<div class="k">בקתות על השבילים באזור</div><div class="list">${out.map(({h,i})=>hutRow(h,i)).join('')}</div>`:'';
+}
+function servicesNear(p){
+  if(!X.poi.length) return '';
+  const rows=[];
+  for(const k of ['dump','water','toilet','fuel','food','shower','laundry','park']){
+    const n=nearestOf(p,X.poi.map((o,i)=>({...o,i})).filter(o=>o.k===k),1)[0]; if(!n||n.d>80) continue;
+    rows.push(`<button data-go="p=${n.o.i}"><span>${ic(VK[k][0],'vk-'+k)}<span><b>${VK[k][1]}</b> <span dir="auto" class="sub">${esc(n.o.name||n.o.brand||'')}</span></span></span><small>${kmTxt(n.d)}</small></button>`);
+  }
+  const fr=nearestOf(p,X.free.map((o,i)=>({...o,i})).filter(o=>o.t!=='Prohibited'),1)[0];
+  if(fr&&fr.d<80) rows.push(`<button data-go="f=${fr.o.i}"><span>${ic('caravan','ok')}<span><b>freedom camping</b> <span dir="ltr" class="sub">${esc(fr.o.n)}</span></span></span><small>${kmTxt(fr.d)}</small></button>`);
+  const hu=nearestOf(p,X.huts,1)[0];
+  if(hu&&hu.d<80) rows.push(hutRow(hu.o,hu.i,kmTxt(hu.d)));
+  return rows.length?`<div class="k">שירותים קרובים</div><div class="list">${rows.join('')}</div>`:'';
+}
+function selectHut(i){
+  const h=X.huts[i]; if(!h) return clearSel();
+  sel='h'+i; layers.sel.clearLayers(); dim(null);
+  L.circleMarker([h.lat,h.lng],{radius:20,color:'#d9541e',weight:3,fill:false,interactive:false}).addTo(layers.sel);
+  const [cost,cc]=hutCost(h);
+  const near=tracks.map(t=>({t,d:Math.min(...t.lines.flat().map(q=>hav([h.lat,h.lng],q)))})).filter(x=>x.d<3).sort((a,b)=>a.d-b.d).slice(0,5);
+  const url=h.url?(h.url.startsWith('http')?h.url:`https://www.doc.govt.nz/link/${h.url}.aspx`):'';
+  show(`${head(`${esc(HK[h.k]||h.k||'בקתה')}${h.place?` · <span dir="ltr">${esc(h.place)}</span>`:''}`,esc(h.n),true)}
+  <div class="tags">${tag(cost,'cost-'+cc)}${h.b?tag(`${ic('bed-double')}${h.b} מיטות`):''}${h.open?'':tag('סגורה','x2')}${h.book?tag('להזמין ב-bookings.doc.govt.nz'):''}</div>
+  <div class="acts">${url?`<a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener">${ic('external-link')}דף הבקתה ב-DOC</a>`:''}<button class="btn" data-share="${esc(h.n)}">${ic('share-2')}שיתוף</button></div>
+  ${h.fac?`<div class="k">מתקנים</div><div class="en">${esc(h.fac)}</div>`:''}
+  <p class="sub">${ic('info')} לפי סוג הבקתה ב-DOC: בקתה בסיסית או ביבק חינם. בקתה רגילה או עם שירותים: Backcountry Hut Pass, או כרטיס ללילה (NZ$15) מאתר DOC. בקתה להזמנה: רק דרך bookings.doc.govt.nz. בדקו בדף הבקתה לפני היציאה.</p>
+  ${coords([h.lat,h.lng])}
+  ${near.length?`<div class="k">שבילים קרובים</div><div class="list">${near.map(({t,d})=>`<button data-t="${t.id}"><span dir="ltr">${esc(t.name)}</span><small>${kmTxt(d)}</small></button>`).join('')}</div>`:''}
+  <div class="k">תחזית ל-7 ימים</div><div data-wx="h${i}"></div>`,'half');
+  fit(L.latLngBounds([[h.lat,h.lng],[h.lat,h.lng]]),Math.max(map.getZoom(),13));
+  weather('h'+i,[{lat:h.lat,lng:h.lng,l:''}]);
+}
+function selectFree(i){
+  const f=X.free[i]; if(!f) return clearSel();
+  sel='f'+i; layers.sel.clearLayers(); dim(null);
+  const no=f.t==='Prohibited';
+  L.circleMarker([f.lat,f.lng],{radius:18,color:no?'#b8321a':'#15803d',weight:3,fill:false,interactive:false}).addTo(layers.sel);
+  show(`${head(no?'שטח DOC · אסור לישון כאן':'שטח DOC · freedom camping בתנאים',esc(f.n),true)}
+  <div class="tags">${no?tag(`${ic('ban')}אסור ללון`,'x2'):tag(`${ic('caravan')}מותר בתנאים`,'cost-ok')}${f.loc?tag(`<span dir="ltr">${esc(f.loc)}</span>`):''}</div>
+  ${f.c.length?`<div class="k">תנאים</div><ul class="conds">${f.c.map(c=>`<li>${freeCond(c)}</li>`).join('')}</ul>`:''}
+  <div class="acts"><a class="btn pri" href="${gmap([f.lat,f.lng])}" target="_blank" rel="noopener">${ic('navigation-2')}ניווט</a><button class="btn" data-share="${esc(f.n)}">${ic('share-2')}שיתוף</button></div>
+  <p class="sub">${ic('info')} מתוך רשימת השטחים של DOC שבהם הלינה החופשית מוגבלת או אסורה. ברוב שטחי DOC האחרים מותר ללון ברכב self-contained, אלא אם שלט אומר אחרת. מחוץ לשטחי DOC חלים כללי המועצה המקומית.</p>
+  ${coords([f.lat,f.lng])}`,'half');
+  fit(L.latLngBounds([[f.lat,f.lng],[f.lat,f.lng]]),Math.max(map.getZoom(),13));
+}
+function selectPoi(i){
+  const p=X.poi[i]; if(!p) return clearSel();
+  sel='p'+i; layers.sel.clearLayers(); dim(null);
+  L.circleMarker([p.lat,p.lng],{radius:18,color:VK[p.k][2],weight:3,fill:false,interactive:false}).addTo(layers.sel);
+  const yn=(v,t)=>v==='yes'?tag(`${ic('check')}${t}`,'cost-ok'):v==='no'?tag(`${ic('x')}${t}`):'';
+  const fee=p.fee==='no'?tag('חינם','cost-ok'):p.fee==='yes'?tag('בתשלום'):'';
+  show(`${head(`${ic(VK[p.k][0])} ${VK[p.k][1]}`,esc(poiName(p)),true)}
+  <div class="tags">${fee}${p.k==='park'?yn(p.shower,'מקלחת')+yn(p.drinking_water,'מים')+yn(p.toilets,'שירותים')+yn(p.power_supply,'חשמל')+yn(p.caravans,'ואנים'):''}</div>
+  ${p.opening_hours?`<div class="pt">${ic('calendar-days')}<code dir="ltr">${esc(p.opening_hours)}</code></div>`:''}
+  ${p.operator&&p.operator!==p.name?`<p class="sub" dir="auto">${esc(p.operator)}</p>`:''}
+  <div class="acts"><a class="btn pri" href="${gmap([p.lat,p.lng])}" target="_blank" rel="noopener">${ic('navigation-2')}ניווט</a>${p.website?`<a class="btn" href="${esc(p.website)}" target="_blank" rel="noopener">${ic('external-link')}אתר</a>`:''}<button class="btn" data-share="${esc(poiName(p))}">${ic('share-2')}שיתוף</button></div>
+  ${coords([p.lat,p.lng])}
+  <p class="src">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL). ייתכן שהמידע לא עדכני.</p>`,'half');
+  fit(L.latLngBounds([[p.lat,p.lng],[p.lat,p.lng]]),Math.max(map.getZoom(),14));
+}
+X.ready=fetch('extra.json').then(r=>r.ok?r.json():null).then(d=>{
+  if(!d) return;
+  Object.assign(X,d);
+  X.huts.forEach((h,i)=>INDEX.push({h:'h='+i,icon:'house',name:h.n,sub:`${HK[h.k]||'בקתה'} · ${hutCost(h)[0]}`,ltr:1,key:norm(h.n+' hut בקתה')}));
+  X.free.forEach((f,i)=>{if(f.t!=='Prohibited')INDEX.push({h:'f='+i,icon:'caravan',name:f.n,sub:'freedom camping בתנאים',ltr:1,key:norm(f.n+' freedom camping')})});
+  X.poi.forEach((p,i)=>{if((p.k==='park'||p.k==='food'||p.k==='fuel'||p.k==='laundry'||p.k==='dump')&&(p.name||p.brand))INDEX.push({h:'p='+i,icon:VK[p.k][0],name:poiName(p),sub:VK[p.k][1],ltr:1,key:norm(poiName(p)+' '+(p.brand||'')+' '+p.k)})});
+  renderExtra();
+  /* the open card can now list huts and services */
+  if(sel&&/^(t|r|me)/.test(sel)) apply(location.hash.slice(1));
+}).catch(()=>{});
 
 /* ---------- plan view ---------- */
 function renderPlan(){
@@ -425,7 +552,8 @@ function download(name,text){const a=document.createElement('a');a.href=URL.crea
 document.querySelectorAll('[data-gpxall]').forEach(b=>b.onclick=()=>download('nz-south-island.gpx',gpx(tracks.filter(t=>inPart(t.part)),[
   ...camps.map(c=>({lat:c.lat,lng:c.lng,name:'DOC '+c.name,desc:c.cat,sym:'Campground'})),
   ...C.attractions.map(a=>({lat:a.lat,lng:a.lng,name:a.n,desc:a.he,sym:'Scenic Area'})),
-  ...C.gems.map(a=>({lat:a.lat,lng:a.lng,name:a.n+' (hidden gem)',desc:a.he,sym:'Scenic Area'}))])));
+  ...C.gems.map(a=>({lat:a.lat,lng:a.lng,name:a.n+' (hidden gem)',desc:a.he,sym:'Scenic Area'})),
+  ...X.huts.map(h=>({lat:h.lat,lng:h.lng,name:h.n,desc:`${h.k}${h.b?', '+h.b+' bunks':''}${h.book?', book ahead':''}`,sym:'Lodge'}))])));
 
 /* ---------- weather: Open-Meteo, the last answer kept for offline ---------- */
 const WMO=c=>{const n=c===0?'sun':c<=2?'cloud-sun':c===3?'cloud':c<=48?'cloud-fog':c<=57?'cloud-drizzle':c<=67?'cloud-rain':c<=77?'cloud-snow':c<=82?'cloud-rain':c<=86?'cloud-snow':'cloud-lightning';return ic(n,'wi'+(n==='sun'?' sun':''))};
@@ -496,6 +624,7 @@ function whereAmI(p,acc){
   <div class="k">התחלות שבילים קרובות</div><div class="list">${nt.map(({x,d})=>`<button data-t="${x.id}"><span dir="ltr">${esc(x.name)}</span><small>${d.toFixed(1)} ק"מ באוויר</small></button>`).join('')}</div>
   <div class="k">חניוני DOC קרובים</div><div class="list">${nc.map(({x,i,d})=>`<button data-c="${i}"><span dir="ltr">${esc(x.name)}</span><small>${d.toFixed(1)} ק"מ</small></button>`).join('')}</div>
   <div class="k">מקומות קרובים</div><div class="list">${na.map(({x,d})=>`<button data-${x.k}="${x.i}"><span>${ic(kind(x.a),x.k==='g'?'gemc':'wet')} ${esc(x.a.n)}</span><small>${d.toFixed(0)} ק"מ</small></button>`).join('')}</div>
+  ${servicesNear(p)}
   <div class="k">תחזית כאן</div><div data-wx="me"></div>`,'half');
   if(far(p)) panel.querySelector('.ph').insertAdjacentHTML('afterend','<p class="stale">אתם מחוץ לאי הדרומי, אז המרחקים כאן גדולים. בניו זילנד הכפתור יראה את השבילים והחניונים הקרובים.</p>');
   else fit(L.latLngBounds([p,p]),Math.min(Math.max(map.getZoom(),12),15));

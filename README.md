@@ -6,7 +6,9 @@ The plan for a trail running and tramping trip on the South Island of New Zealan
 
 - **An app layout.** On a phone the map fills the screen, with tabs for the map, the plan, the tracks and the info at the bottom. A tap on a track opens a sheet with its numbers, "navigate to the start", GPX and the forecast. Drag the sheet from anywhere on it: up to open it, down from the top of its content to close it. Back closes it. There is no header, so the map fills the screen. On a wide screen the sheet is a side panel.
 - **The map** uses LINZ NZ Topo50. It shows 60 DOC tracks with their elevation profiles, 92 DOC campsites, attractions and hidden gems, and the driving route. A tap near a track opens it. Drag on the elevation profile to see that point on the map.
-- **Search** over tracks, campsites, places and regions, and a track list you can filter by region, level and type and sort by length, climb or height.
+- **DOC huts**: type, bunks, facilities, open or closed, and what covers a night (free, hut pass or ticket, or booking). A track lists the huts along it in walking order.
+- **Van layers** from OpenStreetMap: dump stations, drinking water, toilets, showers, laundries, fuel and supermarkets, plus private camp grounds and DOC's freedom camping rules (where it is restricted or banned). "Where am I" lists the nearest of each.
+- **Search** over tracks, huts, campsites, places and regions, and a track list you can filter by region, level and type and sort by length, climb or height.
 - **Offline**: the page, the data and the app are saved when you first open it. "📦 Offline" downloads the map packs: the whole island and the driving route, plus each region's tracks down to 1:50,000 detail. Away from the packs, the map enlarges the nearest saved tile.
 - **📍 Where am I** uses only the GPS. It shows your place on the map, your progress if you are on a track, and the nearest trailheads, campsites and places.
 - **Weather**: a 7-day Open-Meteo forecast at the trailhead and at the track's high point, with warnings for wind, heavy rain and frost. The page keeps the last forecast for use offline.
@@ -37,6 +39,7 @@ nz-south-island.yarden-zamir.com, a public static site on place-edge
 - `data/` holds the tracks (DOC ArcGIS lines with NZ DEM 8 m heights), the campsites, the OSRM driving routes, the coastline and `content.json`: the regions, the notes for each track, the attractions, the gems and the plan. A track without an entry in `content.json` `meta` stays off the page.
 - `src/template.html` is the page, `src/style.css` its styles (one set of colour, spacing and shadow tokens, light and dark) and `src/app.js` its script. `src/build.py` puts the data and the script in it and writes the service worker and the manifest.
 - `tools/tiles.py` builds the map packs from LINZ tiles. A pack holds one area: a 4-byte header length, a JSON list of tiles, then the tile bytes. The page downloads a pack, checks its SHA-256 and stores each tile in the cache that the service worker reads.
+- `tools/extra.py` fetches the huts and freedom camping sites from DOC and the van services from OpenStreetMap into `data/extra.json`; the page loads it as `extra.json`.
 - `tools/doc-tracks/build_tracks.py` rebuilds `data/tracks.json` from the DOC geometry and OpenTopoData heights.
 
 ## Update

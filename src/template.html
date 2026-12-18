@@ -35,7 +35,19 @@
 <button class="chip" data-layer="camps" aria-pressed="false">{{tent}}חניוני DOC</button>
 <button class="chip" data-layer="attr" aria-pressed="true">{{star}}אטרקציות</button>
 <button class="chip" data-layer="gems" aria-pressed="true">{{gem}}נסתרים</button>
-<button class="chip" data-layer="route" aria-pressed="true">{{caravan}}דרך הנסיעה</button>
+<button class="chip" data-layer="route" aria-pressed="true">{{route}}דרך הנסיעה</button>
+<button class="chip" data-layer="huts" aria-pressed="true">{{house}}בקתות DOC</button>
+<button class="chip" data-layer="stay" aria-pressed="false">{{caravan}}לינה בוואן</button>
+<button class="chip" data-layer="van" aria-pressed="false">{{fuel}}שירותי ואן</button>
+</div>
+<div class="chips vkrow" id="vkrow" hidden>
+<button class="chip sm" data-vk="dump" aria-pressed="true">{{arrow-down-to-line}}ריקון</button>
+<button class="chip sm" data-vk="water" aria-pressed="true">{{glass-water}}מים</button>
+<button class="chip sm" data-vk="toilet" aria-pressed="true">{{toilet}}שירותים</button>
+<button class="chip sm" data-vk="shower" aria-pressed="true">{{shower-head}}מקלחות</button>
+<button class="chip sm" data-vk="laundry" aria-pressed="true">{{washing-machine}}כביסה</button>
+<button class="chip sm" data-vk="fuel" aria-pressed="true">{{fuel}}דלק</button>
+<button class="chip sm" data-vk="food" aria-pressed="true">{{shopping-cart}}סופר</button>
 </div>
 <div class="k">גרסת הטיול</div>
 <div class="chips"><button class="chip" data-part="all" aria-pressed="true">6 שבועות</button><button class="chip" data-part="core" aria-pressed="false">4 שבועות</button></div>
@@ -46,6 +58,8 @@
 <div class="row"><i style="background:#0e3b32"></i>דרך הנסיעה <i style="background:#c9a227"></i>הרחבה צפונה</div>
 <div class="row"><span class="dotc" style="background:#1f9d55"></span>התחלה <span class="dotc" style="background:#c63b22"></span>סוף <span class="dotc" style="background:#1a73e8"></span>אתם</div>
 <div class="row"><span class="mk camp inl">{{tent}}</span>חניון DOC <span class="mk inl">{{star}}</span>אטרקציה <span class="mk gem inl">{{gem}}</span>נסתר</div>
+<div class="row"><span class="mk hut inl">{{house}}</span>בקתת DOC <span class="mk free inl">{{caravan}}</span>לינה בתנאים <span class="mk ban inl">{{ban}}</span>אסור ללון <span class="mk v park inl">{{tent-tree}}</span>חניון פרטי</div>
+<div class="row sub">בקתות: חינם (בסיסיות), מנוי או כרטיס (רגילות), הזמנה מראש (Great Walks ובקתות להזמנה). שירותי ואן מופיעים מזום קרוב.</div>
 </div>
 <div class="k">תצוגה</div>
 <div class="chips"><button class="chip" data-theme-set="" aria-pressed="true">{{sun-moon}}אוטומטי</button><button class="chip" data-theme-set="light" aria-pressed="false">{{sun}}בהיר</button><button class="chip" data-theme-set="dark" aria-pressed="false">{{moon}}כהה</button></div>
@@ -147,7 +161,7 @@
 <section id="tips"><h2 class="lh">{{lightbulb}}טיפים</h2>
 <div class="cols" id="tipcols"></div></section>
 <section><h2 class="lh">{{book-open}}מקורות</h2>
-<p class="src">שבילים וחניונים: <a href="https://doc-deptconservation.opendata.arcgis.com/">DOC open data</a> (CC BY 4.0). גבהים: <a href="https://www.opentopodata.org/datasets/nzdem/">OpenTopoData NZ DEM 8m</a>. כבישים: <a href="https://project-osrm.org/">OSRM</a> על <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. מפה: <a href="https://basemaps.linz.govt.nz/">LINZ NZ Topo50 ותצלומי אוויר</a> (CC BY 4.0), וקו חוף מ-<a href="https://www.naturalearthdata.com/">Natural Earth</a>. תחזית: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). ואנים: <a href="https://www.backpackerboard.co.nz/noticeboard/self-contained-motorhomes.php">Backpackerboard</a>, <a href="https://campingapp.nz/self-contained-vehicles-nz">כללי ה-green warrant</a>, <a href="https://camperchamp.co.nz/nz/christchurch/">CamperChamp</a>, <a href="https://www.campervanplanet.com/new-zealand-campervan-rental-prices">CampervanPlanet</a>. מרוצים: <a href="https://www.trailrunningnz.com/calendar">TRNZ calendar</a>. משואות: <a href="https://www.locatorbeacons.co.nz/hireoutlets">locatorbeacons.co.nz</a>. מחירי בקתות: <a href="https://keepwell.co.nz/news/2026/11/doc-hut-tickets-can-now-be-bought-online/">DOC hut tickets online (Nov 2026)</a>, <a href="https://tramping.net.nz/huts/hut-fees">tramping.net.nz</a>. המחירים מקורבים. בדקו אותם לפני הזמנה.</p>
+<p class="src">שבילים וחניונים: <a href="https://doc-deptconservation.opendata.arcgis.com/">DOC open data</a> (CC BY 4.0). גבהים: <a href="https://www.opentopodata.org/datasets/nzdem/">OpenTopoData NZ DEM 8m</a>. כבישים: <a href="https://project-osrm.org/">OSRM</a> על <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. בקתות ו-freedom camping: DOC open data (CC BY 4.0). שירותי ואן וחניונים פרטיים: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (ODbL). מפה: <a href="https://basemaps.linz.govt.nz/">LINZ NZ Topo50 ותצלומי אוויר</a> (CC BY 4.0), וקו חוף מ-<a href="https://www.naturalearthdata.com/">Natural Earth</a>. תחזית: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). ואנים: <a href="https://www.backpackerboard.co.nz/noticeboard/self-contained-motorhomes.php">Backpackerboard</a>, <a href="https://campingapp.nz/self-contained-vehicles-nz">כללי ה-green warrant</a>, <a href="https://camperchamp.co.nz/nz/christchurch/">CamperChamp</a>, <a href="https://www.campervanplanet.com/new-zealand-campervan-rental-prices">CampervanPlanet</a>. מרוצים: <a href="https://www.trailrunningnz.com/calendar">TRNZ calendar</a>. משואות: <a href="https://www.locatorbeacons.co.nz/hireoutlets">locatorbeacons.co.nz</a>. מחירי בקתות: <a href="https://keepwell.co.nz/news/2026/11/doc-hut-tickets-can-now-be-bought-online/">DOC hut tickets online (Nov 2026)</a>, <a href="https://tramping.net.nz/huts/hut-fees">tramping.net.nz</a>. המחירים מקורבים. בדקו אותם לפני הזמנה.</p>
 </section>
 </div></section>
 </main>

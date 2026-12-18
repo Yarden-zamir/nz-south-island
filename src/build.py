@@ -114,6 +114,7 @@ def main():
     one = page(False)
     check_js(index, "index.html")
     (SITE / "index.html").write_text(index)
+    (SITE / "extra.json").write_text((DATA / "extra.json").read_text())
     (ROOT / "build" / "nz-plan.html").write_text(one)
 
     manifest = {
@@ -137,7 +138,7 @@ def main():
     }
     (SITE / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
 
-    pre = ["./", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "tiles/index.json",
+    pre = ["./", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "tiles/index.json", "extra.json",
            "vendor/leaflet.min.js", "vendor/leaflet.min.css", "vendor/images/layers.png", "vendor/images/layers-2x.png", "vendor/fonts/fonts.css"]
     pre += sorted(f"vendor/fonts/{p.name}" for p in (SITE / "vendor" / "fonts").glob("*.woff2"))
     h = hashlib.sha256()

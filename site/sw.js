@@ -1,8 +1,8 @@
 /* Offline: the page and its files come from the precache. Map tiles come from the 'tiles' cache, which the page
    fills from the map packs; a tile used online is kept there too. A tile missing offline is cut from a saved
    tile of a lower zoom and enlarged. */
-var VERSION = 'nz-b54bc64ed145';
-var PRECACHE = ["./", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "tiles/index.json", "vendor/leaflet.min.js", "vendor/leaflet.min.css", "vendor/images/layers.png", "vendor/images/layers-2x.png", "vendor/fonts/fonts.css", "vendor/fonts/assistant-hebrew.woff2", "vendor/fonts/assistant-latin-ext.woff2", "vendor/fonts/assistant-latin.woff2", "vendor/fonts/rubik-hebrew.woff2", "vendor/fonts/rubik-latin-ext.woff2", "vendor/fonts/rubik-latin.woff2"];
+var VERSION = 'nz-5a87722d07cd';
+var PRECACHE = ["./", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "tiles/index.json", "extra.json", "vendor/leaflet.min.js", "vendor/leaflet.min.css", "vendor/images/layers.png", "vendor/images/layers-2x.png", "vendor/fonts/fonts.css", "vendor/fonts/assistant-hebrew.woff2", "vendor/fonts/assistant-latin-ext.woff2", "vendor/fonts/assistant-latin.woff2", "vendor/fonts/rubik-hebrew.woff2", "vendor/fonts/rubik-latin-ext.woff2", "vendor/fonts/rubik-latin.woff2"];
 var KEEP = ['tiles', 'tiles-meta', 'aerial'];
 
 self.addEventListener('install', function (e) {
