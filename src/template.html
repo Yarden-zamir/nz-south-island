@@ -5,7 +5,7 @@
 <meta name="claude:search" content="Interactive trip planner for a six-week trail running and tramping trip in New Zealand's South Island. A topographic map shows the road route, DOC walking tracks with start and end points, elevation profiles, DOC campsites and attractions; click a track or region to see its details. Below the map are a day plan, a sortable track table, a campervan buy-or-rent comparison and practical tips, in Hebrew.">
 <!--HEAD-->
 <style>
-:root{color-scheme:light dark;--bg:#ffffff;--ink:#10201c;--mut:#4b5e57;--deep:#0e3b32;--deep-ink:#eaf4ef;--tus:#c9a227;--ice:#0b6f99;--red:#c63b22;--card:#f1f5f3;--line:#d5e0db;--sea:#cfe6ef;--shadow:0 2px 10px #0003;--peek:150px;--tabh:58px}
+:root{--check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");color-scheme:light dark;--bg:#ffffff;--ink:#10201c;--mut:#4b5e57;--deep:#0e3b32;--deep-ink:#eaf4ef;--tus:#c9a227;--ice:#0b6f99;--red:#c63b22;--card:#f1f5f3;--line:#d5e0db;--sea:#cfe6ef;--shadow:0 2px 10px #0003;--peek:150px;--tabh:58px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1714;--ink:#e6efe9;--mut:#a7bab1;--tus:#d8b23a;--ice:#5cc8f2;--red:#ff7a5c;--card:#13251f;--line:#26443c;--sea:#0d2530;--shadow:0 2px 12px #0008}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -18,7 +18,7 @@ a{color:var(--ice)}
 .bar .lbl{font-weight:700;color:var(--mut);font-size:14px;margin-inline-end:4px}
 .chip{font:600 15px Assistant,sans-serif;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--deep);color:var(--deep-ink);border-color:var(--deep)}
-.chip[aria-pressed=true]::before{content:'✓ '}
+.chip[aria-pressed=true]::before{content:'';display:inline-block;width:14px;height:14px;margin-inline-end:5px;vertical-align:-2px;background:currentColor;-webkit-mask:var(--check) center/contain no-repeat;mask:var(--check) center/contain no-repeat}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:#2c8a6f;border-color:#5cc3a0;color:#fff}}
 :root[data-theme=dark] .chip[aria-pressed=true]{background:#2c8a6f;border-color:#5cc3a0;color:#fff}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -44,6 +44,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .list small{color:var(--mut)}
 .k{font-weight:700;font-size:14px;color:var(--mut);margin:14px 0 4px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);padding:8px 0}
+.legend .ic{width:16px;height:16px}
 .legend i{outline:1px solid #fff8;display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-inline-end:6px}
 .plan{display:grid;gap:6px}
 .step{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;align-items:start;padding:10px;border-radius:10px;background:var(--card);cursor:pointer;border:0;text-align:start;font:inherit;color:inherit}
@@ -159,8 +160,29 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .leaflet-container{font:14px Assistant,sans-serif}
 .leaflet-control-attribution{font-size:11px}
 .hitw{width:100%;height:100%;display:grid;place-items:center}
-.lowz .emo{font-size:13px}.lowz .gem{font-size:14px}.lowz .tent{transform:rotate(45deg) scale(.6)}
-path.leaflet-interactive:focus{outline:none}
+.lowz .emo{font-size:13px}.lowz .gem{font-size:14px}path.leaflet-interactive:focus{outline:none}
+.ic{width:1.2em;height:1.2em;vertical-align:-.22em;flex:none;display:inline-block}
+.ic.ok{color:#1f9d55}.ic.alt{color:var(--mut)}.ic.warn{color:#d9822b}.ic.bad{color:#c63b22}.ic.gemc{color:#7b4bd6}.ic.cold{color:#2f80c2}.ic.wet{color:var(--ice)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ic.gemc{color:#b08cf0}}
+.mk{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0b6f99;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px #0008}
+.mk .ic{width:17px;height:17px}
+.mk.gem{background:#7b4bd6}.mk.camp{background:#7a5a2f;width:24px;height:24px}.mk.camp .ic{width:14px;height:14px}
+.lowz .mk{transform:scale(.66)}
+.lh{display:inline-flex;align-items:center;gap:8px}
+.lh .ic{width:1em;height:1em;color:var(--ice)}
+.tb h1 .ic{width:24px;height:24px;color:var(--tus);margin-inline-end:4px;vertical-align:-5px}
+.tabs .ic{width:22px;height:22px}
+.fab .ic{width:22px;height:22px}
+.ib .ic{width:20px;height:20px;vertical-align:-5px}
+.btn .ic,.chip .ic{margin-inline-end:5px}
+.sinput{position:relative}.sinput>.ic{position:absolute;inset-inline-start:12px;top:50%;translate:0 -50%;color:var(--mut);pointer-events:none;width:18px;height:18px}
+.msearch .sinput input{padding-inline-start:38px}
+.filters .sinput{grid-column:1/-1}.filters .sinput input{padding-inline-start:38px}
+.qi{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--ink)}.qi .ic{width:17px;height:17px}
+.wx .wi{width:26px;height:26px;color:var(--ink)}
+.wx .wi.sun{color:#e0a100}
+.wx span .ic{width:13px;height:13px;vertical-align:-2px;margin-inline-end:2px}
+.warns .ic{margin-inline-end:4px}
 .mapnote{position:absolute;top:66px;inset-inline-start:10px;z-index:1000;background:#b8321a;color:#fff;font-weight:700;font-size:14px;padding:6px 12px;border-radius:10px;box-shadow:var(--shadow);max-width:calc(100% - 84px)}
 .mapnote[hidden]{display:none}
 .stale{background:#fff3cd;color:#5c4400;border-radius:8px;padding:6px 10px;font-weight:700;font-size:14px;margin:6px 0}
@@ -241,52 +263,53 @@ th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{co
 <body class="mapmode">
 <header class="top">
 <div class="tb">
-<h1>⛰️ האי הדרומי</h1>
+<h1>{{mountain-snow}}האי הדרומי</h1>
 <span class="net" id="net" hidden role="status"></span>
-<button class="ib act" id="install" hidden>📲 התקנה</button>
-<button class="ib" id="offbtn" hidden aria-label="מפות אופליין">📦<span class="dot" id="offdot" hidden></span></button>
+<button class="ib act" id="install" hidden>{{smartphone}} התקנה</button>
+<button class="ib" id="offbtn" hidden aria-label="מפות אופליין" title="מפות אופליין">{{hard-drive-download}}<span class="dot" id="offdot" hidden></span></button>
 </div>
 <nav class="tabs" aria-label="מסכים">
-<a href="#" data-view="map" aria-current="page"><span aria-hidden="true">🗺️</span>מפה</a>
-<a href="#plan" data-view="plan"><span aria-hidden="true">📅</span>תוכנית</a>
-<a href="#tracks" data-view="tracks"><span aria-hidden="true">🥾</span>שבילים</a>
-<a href="#info" data-view="info"><span aria-hidden="true">ℹ️</span>מידע</a>
+<a href="#" data-view="map" aria-current="page">{{map}}מפה</a>
+<a href="#plan" data-view="plan">{{calendar-days}}תוכנית</a>
+<a href="#tracks" data-view="tracks">{{footprints}}שבילים</a>
+<a href="#info" data-view="info">{{info}}מידע</a>
 </nav>
 </header>
-<div class="banner" id="offbanner" hidden><span id="offmsg"></span><button class="btn" id="offgo">הורדה</button><button class="x2" id="offx" aria-label="לא עכשיו">✕</button></div>
+<div class="banner" id="offbanner" hidden><span id="offmsg"></span><button class="btn" id="offgo">הורדה</button><button class="x2" id="offx" aria-label="לא עכשיו">{{x}}</button></div>
 <div class="banner" id="updbanner" hidden><span>יש גרסה חדשה של האפליקציה.</span><button class="btn" onclick="location.reload()">רענון</button></div>
 <main>
 <section class="view" id="v-map" aria-label="מפה">
 <div class="mapwrap">
 <div id="map" role="application" aria-label="מפת השבילים"></div>
-<div class="msearch"><input id="q" type="search" enterkeyhint="search" placeholder="🔎 חיפוש שביל, חניון, מקום או אזור" autocomplete="off" aria-label="חיפוש שביל, חניון, מקום או אזור"><div class="qres" id="qres" hidden role="listbox" aria-label="תוצאות חיפוש"></div></div>
+<div class="msearch"><div class="sinput">{{search}}<input id="q" type="search" enterkeyhint="search" placeholder="חיפוש שביל, חניון, מקום או אזור" autocomplete="off" aria-label="חיפוש שביל, חניון, מקום או אזור"></div><div class="qres" id="qres" hidden role="listbox" aria-label="תוצאות חיפוש"></div></div>
 <div class="mapnote" id="mapnote" hidden role="status"></div>
-<div class="mbtns"><button class="fab" id="locate" aria-label="איפה אני" title="איפה אני">📍</button><button class="fab" id="layersbtn" aria-label="שכבות ומקרא" title="שכבות ומקרא" aria-expanded="false" aria-controls="layers">🗂️</button></div>
+<div class="mbtns"><button class="fab" id="locate" aria-label="איפה אני" title="איפה אני">{{locate-fixed}}</button><button class="fab" id="layersbtn" aria-label="שכבות ומקרא" title="שכבות ומקרא" aria-expanded="false" aria-controls="layers">{{layers}}</button></div>
 <div class="layers" id="layers" hidden role="dialog" aria-label="שכבות ומקרא">
 <div class="k">רקע</div>
 <label><input type="radio" name="basemap" value="topo" checked> מפה טופוגרפית Topo50 (גם בלי רשת)</label>
 <label><input type="radio" name="basemap" value="aerial"> תצלום אוויר (צריך רשת)</label>
 <div class="k">מה מוצג</div>
 <div class="chips">
-<button class="chip" data-layer="tracks" aria-pressed="true">🥾 שבילים</button>
-<button class="chip" data-layer="camps" aria-pressed="false">⛺ חניוני DOC</button>
-<button class="chip" data-layer="attr" aria-pressed="true">⭐ אטרקציות</button>
-<button class="chip" data-layer="gems" aria-pressed="true">💎 נסתרים</button>
-<button class="chip" data-layer="route" aria-pressed="true">🚐 דרך הנסיעה</button>
+<button class="chip" data-layer="tracks" aria-pressed="true">{{footprints}}שבילים</button>
+<button class="chip" data-layer="camps" aria-pressed="false">{{tent}}חניוני DOC</button>
+<button class="chip" data-layer="attr" aria-pressed="true">{{star}}אטרקציות</button>
+<button class="chip" data-layer="gems" aria-pressed="true">{{gem}}נסתרים</button>
+<button class="chip" data-layer="route" aria-pressed="true">{{caravan}}דרך הנסיעה</button>
 </div>
 <div class="k">גרסת הטיול</div>
 <div class="chips"><button class="chip" data-part="all" aria-pressed="true">6 שבועות</button><button class="chip" data-part="core" aria-pressed="false">4 שבועות</button></div>
 <div class="k">מקרא</div>
 <div class="legend">
 <span><i style="background:#1f7a5c"></i>שביל רגיל · <i style="background:#c9a227"></i>קשה · <i style="background:#c63b22"></i>אקסטרים</span>
-<span><i style="background:#7b4bd6"></i>💎 שביל נסתר (קו מקווקו)</span>
+<span><i style="background:#7b4bd6"></i>שביל נסתר (קו מקווקו)</span>
 <span><i style="background:#0e3b32"></i>דרך הנסיעה · <i style="background:#c9a227"></i>הרחבה צפונה</span>
-<span><b style="color:#1f9d55">●</b> התחלת שביל · <b style="color:#c63b22">●</b> סוף · <b style="color:#7a5a2f">◆</b> חניון DOC · <b style="color:#1a73e8">●</b> אתם</span>
+<span><b style="color:#1f9d55">●</b> התחלת שביל · <b style="color:#c63b22">●</b> סוף · <b style="color:#1a73e8">●</b> אתם</span>
+<span class="lh"><span class="mk camp" style="display:inline-grid">{{tent}}</span>חניון DOC <span class="mk" style="display:inline-grid;width:24px;height:24px">{{star}}</span>אטרקציה <span class="mk gem" style="display:inline-grid;width:24px;height:24px">{{gem}}</span>נסתר</span>
 </div>
 <div class="k">תצוגה</div>
-<div class="chips"><button class="chip" data-theme-set="" aria-pressed="true">אוטומטי</button><button class="chip" data-theme-set="light" aria-pressed="false">☀️ בהיר</button><button class="chip" data-theme-set="dark" aria-pressed="false">🌙 כהה</button></div>
+<div class="chips"><button class="chip" data-theme-set="" aria-pressed="true">{{sun-moon}}אוטומטי</button><button class="chip" data-theme-set="light" aria-pressed="false">{{sun}}בהיר</button><button class="chip" data-theme-set="dark" aria-pressed="false">{{moon}}כהה</button></div>
 <div class="k">הורדה</div>
-<button class="btn" data-gpxall>⬇️ GPX של כל השבילים והחניונים</button>
+<button class="btn" data-gpxall>{{download}}GPX של כל השבילים והחניונים</button>
 </div>
 </div>
 <aside class="sheet" id="sheet" data-state="peek" aria-label="פרטים">
@@ -295,21 +318,21 @@ th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{co
 </aside>
 </section>
 <section class="view page" id="v-plan" hidden aria-label="תוכנית"><div class="wrap">
-<section id="plan-s"><h2>תוכנית לפי ימים</h2>
+<section id="plan-s"><h2 class="lh">{{calendar-days}}תוכנית לפי ימים</h2>
 <p class="note">תוכנית לשני רצי שטח מאמצע פברואר: לולאה של 4 שבועות, ועוד כ-10 ימים בצפון אם נשארים. הקישו על שלב כדי לראות את האזור, השבילים והתחזית שלו במפה.</p>
 <div class="seg" role="group" aria-label="גרסת הטיול"><span class="sub">גרסה:</span><button class="chip" data-part="all" aria-pressed="true">6 שבועות</button><button class="chip" data-part="core" aria-pressed="false">4 שבועות</button></div>
 <div class="figs" id="figs"></div>
 <p class="sub" id="plansub"></p>
 <div class="plan" id="plan"></div></section>
-<section id="gems-s"><h2>💎 מקומות נסתרים</h2>
+<section id="gems-s"><h2 class="lh">{{gem}}מקומות נסתרים</h2>
 <p class="sub">מקומות שמקומיים ובלוגרים ממליצים עליהם, ושרוב המטיילים מפספסים. חלקם שבילים עם קו מה-DOC, וחלקם נקודות. לחצו כדי לראות במפה.</p>
 <div class="list" id="gemlist" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))"></div>
 <p class="src">מקורות: <a href="https://www.wanaka.co.nz/wanaka-stories/hawea-hikes/">Wānaka: Hāwea hikes</a>, <a href="https://wanakalakeswimmers.wordpress.com/places-to-swm/">Wanaka Lake Swimmers</a>, <a href="https://jessandbentravel.com/ben-ohau-hike-greta-track/">Ben Ōhau / Greta Track</a>, <a href="https://www.tripideas.nz/place/borland-road">Borland Road</a>, <a href="https://www.tripideas.nz/blog/the-stunning-southern-scenic-route-the-best-of-fiordland">Southern Scenic Route</a>, <a href="https://www.abeltasman.com/nelson-tasman/golden-bay/">Golden Bay</a>, <a href="https://www.firstlighttravel.com/blog/what-to-do-in-nelson-tasman-region">Nelson Tasman hidden gems</a>, <a href="https://www.nzherald.co.nz/travel/new-zealands-best-natural-hot-springs-free-spas-and-luxury-soaks/GTWSVKNQFQUAAKKQ74VLIHUDDY/">NZ Herald: hot springs</a>, <a href="https://www.rankers.co.nz/regions/canterbury/filters/location~arthurs-pass">Rankers: Arthur's Pass</a>, <a href="https://en.wikipedia.org/wiki/Mount_Somers_/_Te_Kiekie">Mount Somers</a>. המיקומים מ-OpenStreetMap ומה-DOC.</p></section>
 </div></section>
 <section class="view page" id="v-tracks" hidden aria-label="שבילים"><div class="wrap">
-<section><h2>כל השבילים</h2>
+<section><h2 class="lh">{{footprints}}כל השבילים</h2>
 <div class="filters">
-<input id="fq" type="search" placeholder="🔎 שם, אזור או מילה מההערות" aria-label="חיפוש שביל">
+<div class="sinput">{{search}}<input id="fq" type="search" placeholder="שם, אזור או מילה מההערות" aria-label="חיפוש שביל"></div>
 <select id="fr" aria-label="אזור"></select>
 <select id="fm" aria-label="סוג"><option value="">כל הסוגים</option><option value="run">ריצה ביום</option><option value="over">לילה בבקתה</option><option value="multi">כמה ימים</option><option value="short">הליכה קצרה</option></select>
 <select id="fs" aria-label="מיון"><option value="region:1">מיון: לפי אזור</option><option value="km:1">קצר ← ארוך</option><option value="km:-1">ארוך ← קצר</option><option value="up:-1">הכי הרבה עלייה</option><option value="maxEl:-1">הכי גבוה</option><option value="x:-1">הכי קשה</option></select>
@@ -320,14 +343,14 @@ th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{co
 <div style="overflow-x:auto" id="tblwrap"><table class="stack" id="tbl"><thead><tr>
 <th data-k="name">שביל</th><th data-k="region">אזור</th><th data-k="mode">סוג</th><th data-k="km">ק"מ</th><th data-k="up">↗ מ'</th><th data-k="maxEl">גובה מרבי</th><th data-k="time">זמן DOC</th><th data-k="x">רמה</th>
 </tr></thead><tbody></tbody></table></div>
-<p><button class="btn" data-gpxall>⬇️ GPX של כל השבילים והחניונים</button></p>
+<p><button class="btn" data-gpxall>{{download}}GPX של כל השבילים והחניונים</button></p>
 </section></div></section>
 <section class="view page" id="v-info" hidden aria-label="מידע"><div class="wrap">
-<section id="offline-s"><h2>📦 אופליין</h2>
+<section id="offline-s"><h2 class="lh">{{hard-drive-download}}אופליין</h2>
 <div class="box"><p class="offcard"><span id="offcard">באתר: הדף נשמר בדפדפן. כדי לשמור גם את המפות, התקינו את האפליקציה.</span> <button class="btn pri" id="offcardbtn" hidden>ניהול המפות השמורות</button></p>
 <p class="sub">בלי רשת עובדים: כל הדף, השבילים, החניונים, התוכנית, קובצי ה-GPX, "איפה אני" (ה-GPS לא צריך רשת), והתחזית האחרונה שנטענה לכל מקום. מחוץ לאזורים השמורים, המפה מגדילה את האריח השמור הקרוב. תצלומי האוויר וקישורי ה-DOC צריכים רשת.</p>
-<p class="sub">אנדרואיד: כפתור "📲 התקנה" למעלה, או "התקנת אפליקציה" בתפריט של Chrome.</p><p class="sub ioshint" hidden>אייפון: ב-Safari לחצו על "שיתוף" ואז "הוסף למסך הבית".</p></div></section>
-<section id="van"><h2>ואן: לקנות או לשכור</h2>
+<p class="sub">אנדרואיד: כפתור "התקנה" למעלה, או "התקנת אפליקציה" בתפריט של Chrome.</p><p class="sub ioshint" hidden>אייפון: ב-Safari לחצו על "שיתוף" ואז "הוסף למסך הבית".</p></div></section>
+<section id="van"><h2 class="lh">{{caravan}}ואן: לקנות או לשכור</h2>
 <div class="verdict">🟢 <b>אם יש סיכוי טוב שתישארו 6 שבועות או יותר, קנו.</b> קנו ואן עם green warrant, עשו בדיקה לפני הקנייה, ועדיף לקנות מסוחר עם התחייבות לקנייה חוזרת (buyback). אם אתם בטוחים שזה 4–5 שבועות, שכרו.</div>
 <div class="cmp" id="cmp"></div>
 <p class="src">הערכה גסה ל-6 שבועות בפברואר–מרץ, בדולר ניו זילנדי. ההפסד בקנייה תלוי בעיקר במחיר שתקבלו במכירה.</p>
@@ -347,7 +370,7 @@ th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{co
 <li><b>🔴 הזמינו עכשיו.</b> הוואנים הזולים לפברואר נגמרים.</li>
 </ul></div>
 </div></section>
-<section id="multi"><h2>טרקים של כמה ימים</h2>
+<section id="multi"><h2 class="lh">{{backpack}}טרקים של כמה ימים</h2>
 <p class="sub">הימים לפי קצב של רצי שטח. הק"מ והעלייה הם הערכה. לחצו על שם כדי לראות את השביל במפה.</p>
 <div style="overflow-x:auto"><table class="stack"><thead><tr><th>טרק</th><th>אזור</th><th>ק"מ</th><th>↗ מ'</th><th>ימים</th><th>למה</th></tr></thead><tbody>
 <tr><td class="nm">🟢 <a href="#" data-mt="708858">Rees-Dart</a> + <a href="#" data-mt="709234">Cascade Saddle</a></td><td>Glenorchy</td><td>~75</td><td>~2,500</td><td>3–4</td><td>הלולאה הכי מרשימה באי: קרחון Dart ונוף על Mount Aspiring. 🔴 הירידה מ-Cascade Saddle לכיוון Matukituki תלולה, ונהרגו בה אנשים. עוברים בה רק במזג אוויר יבש.</td></tr>
@@ -380,21 +403,21 @@ th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{co
 <li><b>לפני היציאה:</b> בדקו באתר DOC אילו בקתות בטרק שבחרתם דורשות הזמנה. DOC מוסיף בקתות להזמנה כל הזמן.</li>
 </ul></div>
 </div></section>
-<section id="tips"><h2>טיפים</h2>
+<section id="tips"><h2 class="lh">{{lightbulb}}טיפים</h2>
 <div class="cols" id="tipcols"></div></section>
-<section><h2>מקורות</h2>
+<section><h2 class="lh">{{book-open}}מקורות</h2>
 <p class="src">שבילים וחניונים: <a href="https://doc-deptconservation.opendata.arcgis.com/">DOC open data</a> (CC BY 4.0). גבהים: <a href="https://www.opentopodata.org/datasets/nzdem/">OpenTopoData NZ DEM 8m</a>. כבישים: <a href="https://project-osrm.org/">OSRM</a> על <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. מפה: <a href="https://basemaps.linz.govt.nz/">LINZ NZ Topo50 ותצלומי אוויר</a> (CC BY 4.0), וקו חוף מ-<a href="https://www.naturalearthdata.com/">Natural Earth</a>. תחזית: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). ואנים: <a href="https://www.backpackerboard.co.nz/noticeboard/self-contained-motorhomes.php">Backpackerboard</a>, <a href="https://campingapp.nz/self-contained-vehicles-nz">כללי ה-green warrant</a>, <a href="https://camperchamp.co.nz/nz/christchurch/">CamperChamp</a>, <a href="https://www.campervanplanet.com/new-zealand-campervan-rental-prices">CampervanPlanet</a>. מרוצים: <a href="https://www.trailrunningnz.com/calendar">TRNZ calendar</a>. משואות: <a href="https://www.locatorbeacons.co.nz/hireoutlets">locatorbeacons.co.nz</a>. מחירי בקתות: <a href="https://keepwell.co.nz/news/2026/11/doc-hut-tickets-can-now-be-bought-online/">DOC hut tickets online (Nov 2026)</a>, <a href="https://tramping.net.nz/huts/hut-fees">tramping.net.nz</a>. המחירים מקורבים. בדקו אותם לפני הזמנה.</p>
 </section>
 </div></section>
 </main>
 <dialog id="offdlg" aria-labelledby="offh"><div class="dlg" style="position:relative">
-<button class="btn x" id="offclose" aria-label="סגירה">✕</button>
-<h2 id="offh">📦 אופליין</h2>
+<button class="btn x" id="offclose" aria-label="סגירה">{{x}}</button>
+<h2 id="offh" class="lh">{{hard-drive-download}}אופליין</h2>
 <p class="sub" id="offstate"></p>
 <p class="stale ioshint" hidden>באייפון: קודם פתחו את האתר ב-Safari, לחצו "שיתוף" ואז "הוסף למסך הבית". הורידו את המפות מתוך האפליקציה שעל המסך, כי ל-Safari ולאפליקציה יש אחסון נפרד.</p>
 <div class="k">מפות Topo50 לפי אזור</div>
 <div class="packs" id="packs"></div>
-<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="dlall">הורדת כל המפות</button><button class="btn" id="dlsel">הורדת המסומנות</button><button class="btn" id="dldel">מחיקת המפות</button></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="dlall">הורדת כל המפות</button><button class="btn" id="dlsel">הורדת המסומנות</button><button class="btn" id="dldel">{{trash-2}}מחיקת המפות</button></div>
 <progress id="dlprog" value="0" max="1" hidden></progress>
 <button class="btn" id="dlstop" hidden>ביטול ההורדה</button>
 <p class="sub" id="dlmsg" aria-live="polite"></p>

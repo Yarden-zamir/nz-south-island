@@ -85,7 +85,7 @@ with sync_playwright() as p:
     want = args.packs.split(",")
     page.evaluate("""want => document.querySelectorAll('#packs input').forEach(i => i.checked = want.includes(i.value))""", want)
     page.click("#dlsel")
-    page.wait_for_function("document.querySelector('#dlmsg').textContent.includes('✓')", timeout=180000)
+    page.wait_for_function("/נשמרו|שמורות/.test(document.querySelector('#dlmsg').textContent)", timeout=180000)
     have = page.evaluate("""async () => { const c = await caches.open('tiles'); return (await c.keys()).length }""")
     ok(have > 50, f"tiles stored from the chosen packs: {have}")
     page.screenshot(path=f"{args.shots}/check-offline-dialog.png")

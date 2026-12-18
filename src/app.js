@@ -4,6 +4,14 @@ const R=C.regions, META=C.meta, ORDER=Object.keys(R);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>Math.round(n).toLocaleString('he-IL');
+/* icons: Lucide symbols in the page's sprite */
+const ic=(n,c='')=>`<svg class="ic${c?' '+c:''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+/* the data marks places with an emoji; each kind gets an icon */
+const KIND={'🐋':'binoculars','🐬':'fish','♨️':'bath','🛶':'sailboat','💧':'droplets','🕳️':'flashlight','🔦':'flashlight','🌊':'waves','🧗':'mountain','🥝':'bird','🐧':'bird','🚁':'plane-landing','🛩️':'plane-landing','🪢':'waves','🚤':'ship','⛴️':'ship','🪂':'zap','✨':'sparkles','🧊':'snowflake','🌌':'telescope','🏜️':'mountain','👀':'eye','🛖':'house','🧭':'compass','🌉':'landmark'};
+const kind=a=>KIND[a.t]||'star';
+/* status marks inside the notes become coloured icons */
+const MARK={'🟢':['circle-check','ok'],'⚪':['circle','alt'],'🟠':['circle-alert','warn'],'🔴':['triangle-alert','bad'],'⚠️':['triangle-alert','warn'],'🏁':['flag','ok'],'⭐':['star','warn'],'💎':['gem','gemc']};
+const rich=s=>{let h=esc(s);for(const [e,[n,c]] of Object.entries(MARK))h=h.split(e).join(ic(n,c));return h};
 const MODE={run:'ריצה ביום',over:'לילה בבקתה',multi:'כמה ימים',short:'הליכה קצרה'};
 const XL=['רגיל','קשה','אקסטרים'], XC=['#1f7a5c','#c9a227','#c63b22'], GEMC='#7b4bd6';
 for(const t of tracks){const m=META[t.id]; if(!m) throw new Error('missing meta '+t.id); Object.assign(t,{region:m.r,mode:m.mode,x:m.x,he:m.he,gem:!!m.g,part:R[m.r].part})}
@@ -48,8 +56,8 @@ let noteT=0;
 function mapNote(t){const n=$('mapnote');n.textContent=t;n.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>n.hidden=true,5000)}
 const aerial=L.tileLayer(LINZ+'aerial/WebMercatorQuad/{z}/{x}/{y}.webp?api='+KEY,{maxZoom:18,attribution:'© <a href="https://www.linz.govt.nz/">LINZ</a> CC BY 4.0'});
 
-topo.on('tileerror',()=>{if(!navigator.onLine)mapNote('המפה של האזור הזה לא שמורה במכשיר. ב-📦 אפשר להוריד אותה כשיש רשת.')});
-aerial.on('tileerror',()=>{if(!navigator.onLine)mapNote('תצלומי האוויר צריכים רשת. ב-🗂️ אפשר לחזור למפה הטופוגרפית.')});
+topo.on('tileerror',()=>{if(!navigator.onLine)mapNote('המפה של האזור הזה לא שמורה במכשיר. אפשר להוריד אותה בכפתור המפות השמורות כשיש רשת.')});
+aerial.on('tileerror',()=>{if(!navigator.onLine)mapNote('תצלומי האוויר צריכים רשת. בכפתור השכבות אפשר לחזור למפה הטופוגרפית.')});
 const layers={route:L.layerGroup().addTo(map),tracks:L.layerGroup().addTo(map),gems:L.layerGroup().addTo(map),camps:L.layerGroup(),attr:L.layerGroup().addTo(map),sel:L.layerGroup().addTo(map)};
 const routeLines={core:L.polyline(routes.core.line,{color:'#0e3b32',weight:5,opacity:.85,interactive:false}),north:L.polyline(routes.north.line,{color:'#c9a227',weight:5,opacity:.9,interactive:false}),mil:L.polyline(routes.mil.line,{color:'#c63b22',weight:4,dashArray:'6 8',interactive:false})};
 const trackVis=new Map(), trackGroup=new Map();
@@ -62,12 +70,12 @@ for(const t of tracks){
   trackVis.set(t.id,vis); trackGroup.set(t.id,L.featureGroup([vis,hit]));
 }
 camps.forEach((c,i)=>{
-  const m=L.marker([c.lat,c.lng],{icon:L.divIcon({className:'',html:'<div class="hitw"><div class="tent"></div></div>',iconSize:[30,30],iconAnchor:[15,15]}),keyboard:true,title:c.name});
+  const m=L.marker([c.lat,c.lng],{icon:L.divIcon({className:'',html:`<div class="hitw"><div class="mk camp">${ic('tent')}</div></div>`,iconSize:[34,34],iconAnchor:[17,17]}),keyboard:true,title:c.name});
   m.on('click',e=>{L.DomEvent.stop(e);open('c='+i)});
   m.addTo(layers.camps);
 });
-const gemMarkers=C.gems.map((a,i)=>{const m=L.marker([a.lat,a.lng],{icon:L.divIcon({className:'',html:`<div class="hitw"><div class="emo gem">${a.t}</div></div>`,iconSize:[34,34],iconAnchor:[17,17]}),title:a.n});m.on('click',e=>{L.DomEvent.stop(e);open('g='+i)});return {a,m}});
-const attrMarkers=C.attractions.map((a,i)=>{const m=L.marker([a.lat,a.lng],{icon:L.divIcon({className:'',html:`<div class="hitw"><div class="emo">${a.t}</div></div>`,iconSize:[32,32],iconAnchor:[16,16]}),title:a.n});m.on('click',e=>{L.DomEvent.stop(e);open('a='+i)});return {a,m}});
+const gemMarkers=C.gems.map((a,i)=>{const m=L.marker([a.lat,a.lng],{icon:L.divIcon({className:'',html:`<div class="hitw"><div class="mk gem">${ic(kind(a))}</div></div>`,iconSize:[38,38],iconAnchor:[19,19]}),title:a.n});m.on('click',e=>{L.DomEvent.stop(e);open('g='+i)});return {a,m}});
+const attrMarkers=C.attractions.map((a,i)=>{const m=L.marker([a.lat,a.lng],{icon:L.divIcon({className:'',html:`<div class="hitw"><div class="mk">${ic(kind(a))}</div></div>`,iconSize:[38,38],iconAnchor:[19,19]}),title:a.n});m.on('click',e=>{L.DomEvent.stop(e);open('a='+i)});return {a,m}});
 
 function draw(){
   for(const k of ['route','tracks','gems','attr']) layers[k].clearLayers();
@@ -82,7 +90,7 @@ map.fitBounds(routeLines.core.getBounds().extend(routeLines.north.getBounds()),{
 
 /* layers popover */
 const lyr=$('layers'), lyrBtn=$('layersbtn');
-function toggleLayers(open){lyr.hidden=!open;lyrBtn.setAttribute('aria-expanded',open)}
+function toggleLayers(open){lyr.hidden=!open;lyrBtn.setAttribute('aria-expanded',open);if(open&&mobile.matches&&sheet.dataset.state!=='peek')setSheet('peek')}
 lyrBtn.onclick=e=>{e.stopPropagation();toggleLayers(lyr.hidden)};
 document.addEventListener('click',e=>{if(!lyr.hidden&&!lyr.contains(e.target)&&e.target!==lyrBtn)toggleLayers(false)});
 document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{
@@ -119,7 +127,7 @@ function fit(b,maxZoom){
   if(mobile.matches) map.fitBounds(b,{paddingTopLeft:[24,76],paddingBottomRight:[24,sheetPx()+24],maxZoom});
   else map.fitBounds(b,{padding:[30,30],maxZoom});
 }
-const head=(sub,title,ltr)=>`<div class="ph"><div><div class="sub">${sub}</div><h3${ltr?' dir="ltr"':''}>${title}</h3></div><button class="btn x" data-close aria-label="סגירה">✕</button></div>`;
+const head=(sub,title,ltr)=>`<div class="ph"><div><div class="sub">${sub}</div><h3${ltr?' dir="ltr"':''}>${title}</h3></div><button class="btn x" data-close aria-label="סגירה">${ic('x')}</button></div>`;
 /* number ranges such as 4–5 or ~75 read backwards inside Hebrew text: isolate them */
 const RANGE=/(~?\d[\d,.]*\s?[–-]\s?\d[\d,.]*\+?|~\d[\d,.]*\+?)/;
 function bidi(root){
@@ -169,7 +177,7 @@ function clearSel(){sel=null;layers.sel.clearLayers();dim(null);intro()}
 function intro(){
   const regs=ORDER.filter(r=>inPart(R[r].part));
   show(`<div class="ph"><div><h3>מה עושים היום?</h3><div class="sub">הקישו על שביל או על סימן במפה, או חפשו למעלה.</div></div></div>
-  <div class="quick"><button class="btn" data-go="me">📍 מה קרוב אליי</button><button class="btn" data-go="plan">📅 התוכנית</button><button class="btn" data-go="tracks">🥾 כל השבילים</button></div>
+  <div class="quick"><button class="btn" data-go="me">${ic('locate-fixed')}מה קרוב אליי</button><button class="btn" data-go="plan">${ic('calendar-days')}התוכנית</button><button class="btn" data-go="tracks">${ic('footprints')}כל השבילים</button></div>
   <div class="k">אזורים</div><div class="list">${regs.map(r=>`<button data-r="${r}"><span dir="ltr">${esc(R[r].name)}</span><small>${(n=>n===1?'שביל אחד':n+' שבילים')(tracks.filter(t=>t.region===r).length)}</small></button>`).join('')}</div>`, mobile.matches?'peek':null);
 }
 function bindList(){
@@ -181,8 +189,8 @@ function bindList(){
   panel.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>open(b.dataset.go));
   panel.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>open(''));
   panel.querySelectorAll('[data-gpx]').forEach(b=>b.onclick=()=>{const t=byId(b.dataset.gpx);download(slug(t.name)+'.gpx',gpx([t],[]))});
-  panel.querySelectorAll('[data-share]').forEach(b=>b.onclick=async()=>{const u=location.href;try{if(navigator.share)await navigator.share({url:u,title:b.dataset.share});else{await navigator.clipboard.writeText(u);b.textContent='✓ הקישור הועתק'}}catch{}});
-  panel.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='✓ הועתק'}catch{b.textContent=b.dataset.copy}});
+  panel.querySelectorAll('[data-share]').forEach(b=>b.onclick=async()=>{const u=location.href;try{if(navigator.share)await navigator.share({url:u,title:b.dataset.share});else{await navigator.clipboard.writeText(u);b.innerHTML=ic('check','ok')+'הקישור הועתק'}}catch{}});
+  panel.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.innerHTML=ic('check','ok')+'הועתק'}catch{b.textContent=b.dataset.copy}});
 }
 const coords=p=>`<div class="pt"><code dir="ltr">${(+p[0]).toFixed(5)}, ${(+p[1]).toFixed(5)}</code><button class="btn sm" data-copy="${(+p[0]).toFixed(5)}, ${(+p[1]).toFixed(5)}">העתקה</button></div>`;
 const pin=(p,c,l)=>L.marker(p,{icon:L.divIcon({className:'',html:`<div class="pin" style="width:18px;height:18px;background:${c}"></div>`,iconSize:[18,18],iconAnchor:[9,9]}),title:l,interactive:false});
@@ -214,10 +222,10 @@ function selectTrack(t){
   for(const [p,c,l] of se) pin(p,c,l).addTo(layers.sel);
   const nc=nearest(t.start,camps,c=>[c.lat,c.lng],3);
   show(`${head(`${esc(R[t.region].name)}${t.part==='north'?' · הרחבה צפונה':''}`,esc(t.name),true)}
-  <div class="tags">${t.gem?'<span class="tag gemt">💎 נסתר</span>':''}<span class="tag">${MODE[t.mode]}</span><span class="tag x${t.x}">${XL[t.x]}</span><span class="tag" dir="ltr">DOC: ${esc(t.difficulty)}</span>${t.loop?'<span class="tag">לולאה</span>':''}</div>
+  <div class="tags">${t.gem?`<span class="tag gemt">${ic('gem')} נסתר</span>`:''}<span class="tag">${MODE[t.mode]}</span><span class="tag x${t.x}">${XL[t.x]}</span><span class="tag" dir="ltr">DOC: ${esc(t.difficulty)}</span>${t.loop?'<span class="tag">לולאה</span>':''}</div>
   <div class="stats"><div><b>${t.km_doc}</b><span>ק"מ (DOC)</span></div><div><b>${nf(t.up)}</b><span>מ' עלייה${t.partial?', חלקי':''}</span></div><div><b>${nf(t.maxEl)}</b><span>מ' גובה מרבי</span></div><div><b dir="ltr" class="tm">${esc(t.time)}</b><span>זמן DOC</span></div></div>
-  <div class="acts"><a class="btn pri" href="${gmap(t.start)}" target="_blank" rel="noopener">🧭 ניווט להתחלה</a><button class="btn" data-gpx="${t.id}">⬇️ GPX</button><button class="btn" data-share="${esc(t.name)}">🔗 שיתוף</button><a class="btn" href="${esc(t.url)}" target="_blank" rel="noopener">DOC ↗</a></div>
-  <p class="note">${esc(t.he)}</p>
+  <div class="acts"><a class="btn pri" href="${gmap(t.start)}" target="_blank" rel="noopener">${ic('navigation-2')}ניווט להתחלה</a><button class="btn" data-gpx="${t.id}">${ic('download')}GPX</button><button class="btn" data-share="${esc(t.name)}">${ic('share-2')}שיתוף</button><a class="btn" href="${esc(t.url)}" target="_blank" rel="noopener">${ic('external-link')}DOC</a></div>
+  <p class="note">${rich(t.he)}</p>
   ${profile(t)}
   <div class="sub">${t.loop?'לולאה. ':''}עלייה ${nf(t.up)} מ' וירידה ${nf(t.down)} מ' בכיוון אחד${t.chains>1?`. לשביל ${t.chains} קטעים, והקו הראשי הוא ${t.km_main} ק"מ`:''}. בהלוך וחזור, הכפילו.</div>
   <div class="k">תחזית ל-7 ימים</div><div data-wx="t${t.id}"></div>
@@ -233,7 +241,7 @@ function selectCamp(c,i){
   const nt=nearest([c.lat,c.lng],tracks.filter(t=>inPart(t.part)),t=>t.start,4);
   show(`${head('חניון DOC · '+esc(c.cat),esc(c.name),true)}
   <div class="tags">${c.van?'<span class="tag">גישה לקמפרוואן</span>':'<span class="tag">גישה לרכב</span>'}${c.sites?`<span class="tag">${esc(c.sites)} מקומות</span>`:''}${+c.power?`<span class="tag">${esc(c.power)} עם חשמל</span>`:''}</div>
-  <div class="acts"><a class="btn pri" href="${gmap([c.lat,c.lng])}" target="_blank" rel="noopener">🧭 ניווט לחניון</a><button class="btn" data-share="${esc(c.name)}">🔗 שיתוף</button></div>
+  <div class="acts"><a class="btn pri" href="${gmap([c.lat,c.lng])}" target="_blank" rel="noopener">${ic('navigation-2')}ניווט לחניון</a><button class="btn" data-share="${esc(c.name)}">${ic('share-2')}שיתוף</button></div>
   ${c.fac?`<div class="en">${esc(c.fac)}</div>`:''}
   ${coords([c.lat,c.lng])}
   <p class="sub">רוב החניונים מסוג Standard ו-Basic פועלים לפי סדר הגעה, ומשלמים במקום. חניוני Serviced מזמינים מראש ב-<a href="https://bookings.doc.govt.nz/" target="_blank" rel="noopener">bookings.doc.govt.nz</a>.</p>
@@ -246,9 +254,9 @@ function selectAttr(a,gem){
   const i=(gem?C.gems:C.attractions).indexOf(a);
   sel=(gem?'g':'a')+i; layers.sel.clearLayers(); dim(null);
   L.circleMarker([a.lat,a.lng],{radius:18,color:gem?GEMC:'#0f8fc4',weight:3,fill:false,interactive:false}).addTo(layers.sel);
-  show(`${head(`${gem?'💎 מקום נסתר · ':''}<span dir="ltr">${esc(R[a.r].name)}</span>`,`${a.t} ${esc(a.n)}`)}
-  <p class="note">${esc(a.he)}</p>
-  <div class="acts"><a class="btn pri" href="${gmap([a.lat,a.lng])}" target="_blank" rel="noopener">🧭 ניווט</a><button class="btn" data-share="${esc(a.n)}">🔗 שיתוף</button><button class="btn" data-r="${a.r}">כל האזור</button></div>
+  show(`${head(`${gem?ic('gem','gemc')+' מקום נסתר · ':''}<span dir="ltr">${esc(R[a.r].name)}</span>`,`<span class="mk${gem?' gem':''}" style="display:inline-grid;width:30px;height:30px;vertical-align:-6px;margin-inline-end:6px">${ic(kind(a))}</span>${esc(a.n)}`)}
+  <p class="note">${rich(a.he)}</p>
+  <div class="acts"><a class="btn pri" href="${gmap([a.lat,a.lng])}" target="_blank" rel="noopener">${ic('navigation-2')}ניווט</a><button class="btn" data-share="${esc(a.n)}">${ic('share-2')}שיתוף</button><button class="btn" data-r="${a.r}">${ic('map')}כל האזור</button></div>
   ${coords([a.lat,a.lng])}`,'half');
   fit(L.latLngBounds([[a.lat,a.lng],[a.lat,a.lng]]),Math.max(map.getZoom(),11));
 }
@@ -260,10 +268,10 @@ function selectRegion(r){
   const bb=pts.length?L.latLngBounds(pts).pad(.25):null;
   const cs=ctr?camps.map((x,i)=>({x,i,d:hav(ctr,[x.lat,x.lng])})).filter(o=>(bb&&bb.contains([o.x.lat,o.x.lng]))||o.d<40).sort((a,b)=>a.d-b.d).slice(0,15):[];
   const pl=C.plan.find(p=>p.r===r);
-  show(`${head(R[r].part==='north'?'אזור · הרחבה צפונה':'אזור',esc(R[r].name),true)}${pl?`<p class="note">${esc(pl.he)}</p>`:''}
-  <div class="k">שבילים</div><div class="list">${ts.map(t=>`<button data-t="${t.id}"><span dir="ltr">${t.gem?'💎 ':''}${esc(t.name)}</span><small>${t.km_doc} ק"מ · ↗${nf(t.up)} · ${XL[t.x]}</small></button>`).join('')||'<span class="sub">אין</span>'}</div>
-  ${gs.length?`<div class="k">💎 מקומות נסתרים</div><div class="list">${gs.map(({a,i})=>`<button data-g="${i}"><span>${a.t} ${esc(a.n)}</span></button>`).join('')}</div>`:''}
-  ${as.length?`<div class="k">אטרקציות</div><div class="list">${as.map(({a,i})=>`<button data-a="${i}"><span>${a.t} ${esc(a.n)}</span></button>`).join('')}</div>`:''}
+  show(`${head(R[r].part==='north'?'אזור · הרחבה צפונה':'אזור',esc(R[r].name),true)}${pl?`<p class="note">${rich(pl.he)}</p>`:''}
+  <div class="k">שבילים</div><div class="list">${ts.map(t=>`<button data-t="${t.id}"><span dir="ltr">${t.gem?ic('gem','gemc')+' ':''}${esc(t.name)}</span><small>${t.km_doc} ק"מ · ↗${nf(t.up)} · ${XL[t.x]}</small></button>`).join('')||'<span class="sub">אין</span>'}</div>
+  ${gs.length?`<div class="k">${ic('gem','gemc')} מקומות נסתרים</div><div class="list">${gs.map(({a,i})=>`<button data-g="${i}"><span>${ic(kind(a),'gemc')} ${esc(a.n)}</span></button>`).join('')}</div>`:''}
+  ${as.length?`<div class="k">אטרקציות</div><div class="list">${as.map(({a,i})=>`<button data-a="${i}"><span>${ic(kind(a),'wet')} ${esc(a.n)}</span></button>`).join('')}</div>`:''}
   ${cs.length?`<div class="k">חניוני DOC באזור</div><div class="list">${cs.map(({x,i,d})=>`<button data-c="${i}"><span dir="ltr">${esc(x.name)}</span><small>${d.toFixed(0)} ק"מ</small></button>`).join('')}</div>`:''}
   ${ctr?`<div class="k">תחזית ל-7 ימים במרכז האזור</div><div data-wx="r${r}"></div>`:''}`,'half');
   if(pts.length) fit(L.latLngBounds(pts).pad(.1),12);
@@ -281,23 +289,23 @@ map.on('click',e=>{
 /* ---------- search ---------- */
 const norm=s=>String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[׳'’`\-–·]/g,' ').replace(/\s+/g,' ').trim();
 const INDEX=[
-  ...ORDER.map(r=>({h:'r='+r,icon:'🗺️',name:R[r].name,sub:'אזור',ltr:1,key:norm(R[r].name)})),
-  ...tracks.map(t=>({h:'t='+t.id,icon:t.gem?'💎':'🥾',name:t.name,sub:`${R[t.region].name} · ${t.km_doc} ק"מ · ${XL[t.x]}`,ltr:1,key:norm(t.name),more:norm(t.he+' '+R[t.region].name)})),
-  ...camps.map((c,i)=>({h:'c='+i,icon:'⛺',name:c.name,sub:'חניון DOC · '+c.cat,ltr:1,key:norm(c.name+' camp campsite חניון')})),
-  ...C.attractions.map((a,i)=>({h:'a='+i,icon:a.t,name:a.n,sub:R[a.r].name,key:norm(a.n),more:norm(a.he+' '+R[a.r].name)})),
-  ...C.gems.map((a,i)=>({h:'g='+i,icon:a.t,name:a.n,sub:'💎 '+R[a.r].name,key:norm(a.n),more:norm(a.he+' '+R[a.r].name)}))];
+  ...ORDER.map(r=>({h:'r='+r,icon:'map',name:R[r].name,sub:'אזור',ltr:1,key:norm(R[r].name)})),
+  ...tracks.map(t=>({h:'t='+t.id,icon:t.gem?'gem':'footprints',name:t.name,sub:`${R[t.region].name} · ${t.km_doc} ק"מ · ${XL[t.x]}`,ltr:1,key:norm(t.name),more:norm(t.he+' '+R[t.region].name)})),
+  ...camps.map((c,i)=>({h:'c='+i,icon:'tent',name:c.name,sub:'חניון DOC · '+c.cat,ltr:1,key:norm(c.name+' camp campsite חניון')})),
+  ...C.attractions.map((a,i)=>({h:'a='+i,icon:kind(a),name:a.n,sub:R[a.r].name,key:norm(a.n),more:norm(a.he+' '+R[a.r].name)})),
+  ...C.gems.map((a,i)=>({h:'g='+i,icon:kind(a),name:a.n,sub:'מקום נסתר · '+R[a.r].name,key:norm(a.n),more:norm(a.he+' '+R[a.r].name)}))];
 const q=$('q'), qres=$('qres');
 function search(){
   const s=norm(q.value); if(!s){qres.hidden=true;return}
   const words=s.split(' ');
   const scored=INDEX.map(x=>{const k=x.key,m=x.more||'';let sc=0;
     if(k.startsWith(s))sc=3;else if(k.includes(s))sc=2;else if(words.every(w=>k.includes(w)))sc=1.5;else if(words.every(w=>(k+' '+m).includes(w)))sc=1;return {x,sc}}).filter(r=>r.sc).sort((a,b)=>b.sc-a.sc).slice(0,8);
-  qres.innerHTML=scored.length?scored.map(({x})=>`<button role="option" data-h="${x.h}"><span class="qi">${x.icon}</span><span><b${x.ltr?' dir="ltr"':''}>${esc(x.name)}</b><small dir="auto">${esc(x.sub)}</small></span></button>`).join(''):'<div class="sub" style="padding:10px">לא נמצא. נסו שם באנגלית, למשל Ben Lomond.</div>';
+  qres.innerHTML=scored.length?scored.map(({x})=>`<button role="option" data-h="${x.h}"><span class="qi">${ic(x.icon)}</span><span><b${x.ltr?' dir="ltr"':''}>${esc(x.name)}</b><small dir="auto">${esc(x.sub)}</small></span></button>`).join(''):'<div class="sub" style="padding:10px">לא נמצא. נסו שם באנגלית, למשל Ben Lomond.</div>';
   qres.hidden=false;
   qres.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{qres.hidden=true;q.value='';q.blur();open(b.dataset.h)});
 }
 q.addEventListener('input',search);
-q.addEventListener('focus',()=>{if(q.value)search()});
+q.addEventListener('focus',()=>{if(mobile.matches&&sheet.dataset.state!=='peek')setSheet('peek');if(q.value)search()});
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=qres.querySelector('[data-h]');if(f)f.click()}if(e.key==='Escape'){q.value='';qres.hidden=true;q.blur()}});
 document.addEventListener('click',e=>{if(!e.target.closest('.msearch'))qres.hidden=true});
 
@@ -305,14 +313,14 @@ document.addEventListener('click',e=>{if(!e.target.closest('.msearch'))qres.hidd
 function renderPlan(){
   let day=1;
   $('plansub').textContent=part==='all'?`6 שבועות: ${allDays} ימים, ועוד ימי רזרבה למזג אוויר. החלק הצפוני מסומן בצהוב.`:`4 שבועות: ${coreDays} ימים, בלי החלק הצפוני. מ-Christchurch נוסעים ישר ל-Arthur's Pass.`;
-  $('plan').innerHTML=C.plan.map(p=>{const on=inPart(p.p);const s=on?day:null;if(on)day+=p.d;return `<button class="step ${p.p}${on?'':' off'}" data-pr="${p.r}" ${on?'':'disabled'}><div class="days"><span dir="ltr">${on?(p.d>1?`${s}–${s+p.d-1}`:s):'—'}</span><small>${p.d} ${p.d>1?'ימים':'יום'}</small></div><div><h3 dir="ltr">${esc(R[p.r].name)}</h3><div>${esc(p.he)}</div><small class="more">${(n=>n===1?'שביל אחד':n+' שבילים')(tracks.filter(t=>t.region===p.r).length)} · הצגה במפה ←</small></div></button>`}).join('');
+  $('plan').innerHTML=C.plan.map(p=>{const on=inPart(p.p);const s=on?day:null;if(on)day+=p.d;return `<button class="step ${p.p}${on?'':' off'}" data-pr="${p.r}" ${on?'':'disabled'}><div class="days"><span dir="ltr">${on?(p.d>1?`${s}–${s+p.d-1}`:s):'—'}</span><small>${p.d} ${p.d>1?'ימים':'יום'}</small></div><div><h3 dir="ltr">${esc(R[p.r].name)}</h3><div>${rich(p.he)}</div><small class="more">${(n=>n===1?'שביל אחד':n+' שבילים')(tracks.filter(t=>t.region===p.r).length)} · הצגה במפה ←</small></div></button>`}).join('');
   document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>open('r='+b.dataset.pr));
   bidi($('plan'));
 }
 function renderGems(){
-  const items=[...tracks.filter(t=>t.gem&&inPart(t.part)).map(t=>({h:'t='+t.id,n:t.name,r:t.region,s:`${t.km_doc} ק"מ · ↗${nf(t.up)}`})),...C.gems.map((a,i)=>({h:'g='+i,n:a.t+' '+a.n,r:a.r,s:''})).filter(x=>inPart(R[x.r].part))].sort((a,b)=>ORDER.indexOf(a.r)-ORDER.indexOf(b.r));
+  const items=[...tracks.filter(t=>t.gem&&inPart(t.part)).map(t=>({h:'t='+t.id,n:t.name,r:t.region,s:`${t.km_doc} ק"מ · ↗${nf(t.up)}`})),...C.gems.map((a,i)=>({h:'g='+i,n:a.n,icon:kind(a),r:a.r,s:''})).filter(x=>inPart(R[x.r].part))].sort((a,b)=>ORDER.indexOf(a.r)-ORDER.indexOf(b.r));
   const el=$('gemlist');
-  el.innerHTML=items.map(x=>`<button data-h="${x.h}"><span><b dir="auto">${esc(x.n)}</b><br><small dir="ltr">${esc(R[x.r].name)}</small></span><small>${x.s}</small></button>`).join('');
+  el.innerHTML=items.map(x=>`<button data-h="${x.h}"><span><b dir="auto">${ic(x.icon||'footprints','gemc')} ${esc(x.n)}</b><br><small dir="ltr">${esc(R[x.r].name)}</small></span><small>${x.s}</small></button>`).join('');
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>open(b.dataset.h));
 }
 document.querySelectorAll('[data-mt]').forEach(a=>a.onclick=e=>{e.preventDefault();open('t='+a.dataset.mt)});
@@ -327,8 +335,8 @@ function renderTable(){
   const rows=tracks.filter(t=>inPart(t.part)&&(!F.r||t.region===F.r)&&(F.x===''||t.x==+F.x)&&(!F.m||t.mode===F.m)&&(!s||norm(t.name+' '+t.he+' '+R[t.region].name).includes(s)))
     .sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);return (x>y?1:x<y?-1:0)*sortDir||ORDER.indexOf(a.region)-ORDER.indexOf(b.region)});
   $('fcount').textContent=`${rows.length} שבילים`;
-  document.querySelector('#tbl tbody').innerHTML=rows.map(t=>`<tr tabindex="0" data-id="${t.id}"><td class="nm">${t.gem?'💎 ':''}${esc(t.name)}</td><td dir="ltr" style="text-align:right">${esc(R[t.region].name)}</td><td>${MODE[t.mode]}</td><td class="n">${t.km_doc}</td><td class="n">${t.partial?'~':''}${nf(t.up)}</td><td class="n">${nf(t.maxEl)}</td><td dir="ltr" style="text-align:right">${esc(t.time)}</td><td><span class="tag x${t.x}">${XL[t.x]}</span></td></tr>`).join('')||'<tr><td colspan="8" class="sub">אין שבילים שמתאימים לסינון.</td></tr>';
-  $('tcards').innerHTML=rows.map(t=>`<button class="tcard" data-id="${t.id}"><b dir="ltr">${t.gem?'💎 ':''}${esc(t.name)}</b><span class="tag x${t.x}">${XL[t.x]}</span><small><span dir="ltr">${esc(R[t.region].name)}</span> · ${MODE[t.mode]}</small><span class="num">${t.km_doc} ק"מ · ↗ ${t.partial?'~':''}${nf(t.up)} מ' · עד ${nf(t.maxEl)} מ' · <span dir="ltr">${esc(t.time)}</span></span></button>`).join('')||'<p class="sub">אין שבילים שמתאימים לסינון.</p>';
+  document.querySelector('#tbl tbody').innerHTML=rows.map(t=>`<tr tabindex="0" data-id="${t.id}"><td class="nm">${t.gem?ic('gem','gemc')+' ':''}${esc(t.name)}</td><td dir="ltr" style="text-align:right">${esc(R[t.region].name)}</td><td>${MODE[t.mode]}</td><td class="n">${t.km_doc}</td><td class="n">${t.partial?'~':''}${nf(t.up)}</td><td class="n">${nf(t.maxEl)}</td><td dir="ltr" style="text-align:right">${esc(t.time)}</td><td><span class="tag x${t.x}">${XL[t.x]}</span></td></tr>`).join('')||'<tr><td colspan="8" class="sub">אין שבילים שמתאימים לסינון.</td></tr>';
+  $('tcards').innerHTML=rows.map(t=>`<button class="tcard" data-id="${t.id}"><b dir="ltr">${t.gem?ic('gem','gemc')+' ':''}${esc(t.name)}</b><span class="tag x${t.x}">${XL[t.x]}</span><small><span dir="ltr">${esc(R[t.region].name)}</span> · ${MODE[t.mode]}</small><span class="num">${t.km_doc} ק"מ · ↗ ${t.partial?'~':''}${nf(t.up)} מ' · עד ${nf(t.maxEl)} מ' · <span dir="ltr">${esc(t.time)}</span></span></button>`).join('')||'<p class="sub">אין שבילים שמתאימים לסינון.</p>';
   $('tcards').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>open('t='+b.dataset.id));
   document.querySelectorAll('#tbl tbody tr[data-id]').forEach(tr=>{const go=()=>open('t='+tr.dataset.id);tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
   document.querySelectorAll('#tbl th').forEach(th=>th.setAttribute('aria-sort',th.dataset.k===sortK?(sortDir>0?'ascending':'descending'):'none'));
@@ -353,7 +361,7 @@ const TIPS=[
  ['מרוצים בזמן שלכם',['🏁 Shotover Moonlight, ‏Queenstown: ‏20 בפברואר 2027, מרחקים של 10–56 ק"מ.','🏁 Old Ghost Ultra, ‏85 ק"מ: ‏20 בפברואר 2027.','🏁 Motatapu, מ-Wānaka עד Arrowtown: ‏6 במרץ 2027, 15–52 ק"מ. בתוכנית של 6 שבועות אתם ב-Wānaka בדיוק אז.','בדקו את ההרשמה באתר המארגנים. התאריכים לקוחים מלוחות שנה חיצוניים.']],
  ['ואן ויומיום',['🔴 ביוסקיוריטי: נקו את נעלי השטח ואת האוהל לפני הטיסה, והצהירו עליהם בנחיתה. בודקים את זה ברצינות.','"Check, Clean, Dry": בין נהרות, נקו וייבשו ציוד שנרטב, נגד האצה Didymo.','קמפינג חופשי מותר רק עם green warrant. חניוני DOC עולים בערך NZ$10–25 ללילה. מקלחות יש בחניוני Holiday Park ובבריכות עירוניות.','אפליקציות: CamperMate ו-Rankers לחניונים, ו-NZ Topo50 במפות אופליין. ברוב ההרים אין קליטה.','מלאו דלק ואוכל לפני Haast Pass ולפני החוף המערבי. Pak\'nSave היא רשת הסופרמרקטים הזולה ביותר.','זבובי חול: דוחה כמו Bushman. תוכי קיאה: אל תשאירו נעליים בחוץ.','שעות אור: באמצע פברואר מחשיך בערך ב-20:45, ובסוף מרץ בערך ב-19:45.']]
 ];
-document.getElementById('tipcols').innerHTML=TIPS.map(([h,l])=>`<div class="box"><h3>${h}</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+document.getElementById('tipcols').innerHTML=TIPS.map(([h,l])=>`<div class="box"><h3>${h}</h3><ul>${l.map(x=>`<li>${rich(x)}</li>`).join('')}</ul></div>`).join('');
 
 /* ---------- GPX, built in the browser so it works offline ---------- */
 const slug=s=>String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'track';
@@ -368,10 +376,10 @@ function download(name,text){const a=document.createElement('a');a.href=URL.crea
 document.querySelectorAll('[data-gpxall]').forEach(b=>b.onclick=()=>download('nz-south-island.gpx',gpx(tracks.filter(t=>inPart(t.part)),[
   ...camps.map(c=>({lat:c.lat,lng:c.lng,name:'DOC '+c.name,desc:c.cat,sym:'Campground'})),
   ...C.attractions.map(a=>({lat:a.lat,lng:a.lng,name:a.n,desc:a.he,sym:'Scenic Area'})),
-  ...C.gems.map(a=>({lat:a.lat,lng:a.lng,name:'💎 '+a.n,desc:a.he,sym:'Scenic Area'}))])));
+  ...C.gems.map(a=>({lat:a.lat,lng:a.lng,name:a.n+' (hidden gem)',desc:a.he,sym:'Scenic Area'}))])));
 
 /* ---------- weather: Open-Meteo, the last answer kept for offline ---------- */
-const WMO=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌧️':c<=86?'🌨️':'⛈️';
+const WMO=c=>{const n=c===0?'sun':c<=2?'cloud-sun':c===3?'cloud':c<=48?'cloud-fog':c<=57?'cloud-drizzle':c<=67?'cloud-rain':c<=77?'cloud-snow':c<=82?'cloud-rain':c<=86?'cloud-snow':'cloud-lightning';return ic(n,'wi'+(n==='sun'?' sun':''))};
 const ago=ms=>{const m=Math.round(ms/60000);return m<1?'עכשיו':m<60?`לפני ${m} דק'`:m<48*60?`לפני ${Math.round(m/60)} שע'`:`לפני ${Math.round(m/1440)} ימים`};
 async function weather(key,pts){
   const el=()=>panel.querySelector(`[data-wx="${key}"]`);
@@ -408,12 +416,12 @@ function wxHtml(rec,pts){
   const cells=idx.map(i=>{const t=all[i];
     const g=Math.max(...rec.d.map(x=>x.wind_gusts_10m_max[i]??0)), pr=lo.precipitation_sum[i]??0, tmin=hi.temperature_2m_min[i];
     const bad=g>=70||pr>=25||tmin<=0; const dn=(t===today?'היום':wd[new Date(t+'T12:00').getDay()]+"'")+' '+(+t.slice(8));
-    if(g>=70) warns.push(`🔴 ${dn}: משבי רוח עד ${Math.round(g)} קמ"ש${pts.length>1?' ברכס':''}.`);
-    if(pr>=25) warns.push(`🔴 ${dn}: ${Math.round(pr)} מ"מ גשם. נחלים עולים מהר, אל תחצו.`);
-    else if(pr>=10) warns.push(`🟠 ${dn}: ${Math.round(pr)} מ"מ גשם.`);
-    if(tmin<=0) warns.push(`❄️ ${dn}: ${deg(tmin)}${pts.length>1?' בנקודה הגבוהה':''}, קרה ושלג אפשריים.`);
-    return `<div class="${bad?'warn':''}" title="${t}"><span>${dn}</span><b>${WMO(lo.weather_code[i])}</b><span class="t">${deg(lo.temperature_2m_max[i])}<small> / ${deg(lo.temperature_2m_min[i])}</small></span>${pts.length>1?`<span class="hi">⛰️ ${deg(hi.temperature_2m_max[i])} / ${deg(hi.temperature_2m_min[i])}</span>`:''}<span class="${pr>=10?'wet':''}">💧${pr>=0.5?pr.toFixed(0):'0'}</span><span>💨${Math.round(g)}</span></div>`});
-  return `${age>12*36e5?`<div class="stale">⚠️ תחזית מ${ago(age)}. התחזית למקום הזה אולי השתנתה.</div>`:''}<div class="wxs"><div class="wx" dir="rtl">${cells.join('')}</div></div><div class="sub">💧 גשם במ"מ · 💨 משבי רוח בקמ"ש${pts.length>1?` · השורה העליונה ${pts[0].l} (${nf(pts[0].el)} מ'), ⛰️ ${pts[1].l} (${nf(pts[1].el)} מ')`:''}</div>${warns.length?`<div class="warns">${warns.slice(0,5).map(w=>`<div>${w}</div>`).join('')}</div>`:''}`;
+    if(g>=70) warns.push(`${ic('wind','bad')}${dn}: משבי רוח עד ${Math.round(g)} קמ"ש${pts.length>1?' ברכס':''}.`);
+    if(pr>=25) warns.push(`${ic('triangle-alert','bad')}${dn}: ${Math.round(pr)} מ"מ גשם. נחלים עולים מהר, אל תחצו.`);
+    else if(pr>=10) warns.push(`${ic('cloud-rain','warn')}${dn}: ${Math.round(pr)} מ"מ גשם.`);
+    if(tmin<=0) warns.push(`${ic('snowflake','cold')}${dn}: ${deg(tmin)}${pts.length>1?' בנקודה הגבוהה':''}, קרה ושלג אפשריים.`);
+    return `<div class="${bad?'warn':''}" title="${t}"><span>${dn}</span><b>${WMO(lo.weather_code[i])}</b><span class="t">${deg(lo.temperature_2m_max[i])}<small> / ${deg(lo.temperature_2m_min[i])}</small></span>${pts.length>1?`<span class="hi">${ic('mountain')}${deg(hi.temperature_2m_max[i])} / ${deg(hi.temperature_2m_min[i])}</span>`:''}<span class="${pr>=10?'wet':''}">${ic('droplets','wet')}${pr>=0.5?pr.toFixed(0):'0'}</span><span>${ic('wind')}${Math.round(g)}</span></div>`});
+  return `${age>12*36e5?`<div class="stale">${ic('triangle-alert','warn')} תחזית מ${ago(age)}. התחזית למקום הזה אולי השתנתה.</div>`:''}<div class="wxs"><div class="wx" dir="rtl">${cells.join('')}</div></div><div class="sub">${ic('droplets','wet')} גשם במ"מ · ${ic('wind')} משבי רוח בקמ"ש${pts.length>1?` · השורה העליונה ${pts[0].l} (${nf(pts[0].el)} מ'), ${ic('mountain')} ${pts[1].l} (${nf(pts[1].el)} מ')`:''}</div>${warns.length?`<div class="warns">${warns.slice(0,5).map(w=>`<div>${w}</div>`).join('')}</div>`:''}`;
 }
 
 /* ---------- where am I: GPS only, no network ---------- */
@@ -434,11 +442,11 @@ function whereAmI(p,acc){
   const nt=nearest(p,tracks.filter(t=>inPart(t.part)),t=>t.start,5), nc=nearest(p,camps,c=>[c.lat,c.lng],5);
   const na=nearest(p,[...C.attractions.map((a,i)=>({a,k:'a',i})),...C.gems.map((a,i)=>({a,k:'g',i}))],x=>[x.a.lat,x.a.lng],4);
   layers.sel.clearLayers();
-  show(`${head(`דיוק ${nf(acc)} מ'`,'📍 אתם כאן')}
+  show(`${head(`דיוק ${nf(acc)} מ'`,ic('locate-fixed','wet')+' אתם כאן')}
   <div class="pt"><code dir="ltr">${p[0].toFixed(5)}, ${p[1].toFixed(5)}</code><button class="btn sm" data-copy="${p[0].toFixed(5)}, ${p[1].toFixed(5)}">העתקה</button><button class="btn sm" id="relocate">עדכון מיקום</button></div>${on}
   <div class="k">התחלות שבילים קרובות</div><div class="list">${nt.map(({x,d})=>`<button data-t="${x.id}"><span dir="ltr">${esc(x.name)}</span><small>${d.toFixed(1)} ק"מ באוויר</small></button>`).join('')}</div>
   <div class="k">חניוני DOC קרובים</div><div class="list">${nc.map(({x,i,d})=>`<button data-c="${i}"><span dir="ltr">${esc(x.name)}</span><small>${d.toFixed(1)} ק"מ</small></button>`).join('')}</div>
-  <div class="k">מקומות קרובים</div><div class="list">${na.map(({x,d})=>`<button data-${x.k}="${x.i}"><span>${x.a.t} ${esc(x.a.n)}</span><small>${d.toFixed(0)} ק"מ</small></button>`).join('')}</div>
+  <div class="k">מקומות קרובים</div><div class="list">${na.map(({x,d})=>`<button data-${x.k}="${x.i}"><span>${ic(kind(x.a),x.k==='g'?'gemc':'wet')} ${esc(x.a.n)}</span><small>${d.toFixed(0)} ק"מ</small></button>`).join('')}</div>
   <div class="k">תחזית כאן</div><div data-wx="me"></div>`,'half');
   if(far(p)) panel.querySelector('.ph').insertAdjacentHTML('afterend','<p class="stale">אתם מחוץ לאי הדרומי, אז המרחקים כאן גדולים. בניו זילנד הכפתור יראה את השבילים והחניונים הקרובים.</p>');
   else fit(L.latLngBounds([p,p]),Math.min(Math.max(map.getZoom(),12),15));
@@ -451,11 +459,11 @@ function whereAmI(p,acc){
 }
 function locate(){
   const b=$('locate');
-  if(!navigator.geolocation){show(`${head('','📍 אין GPS בדפדפן הזה')}`,'half');return}
+  if(!navigator.geolocation){show(`${head('',ic('locate-fixed','bad')+' אין GPS בדפדפן הזה')}`,'half');return}
   b.classList.add('busy');
-  show(`${head('','📍 מאתר את המיקום…')}<p class="sub">בחוץ, עם שמיים פתוחים, זה מהיר יותר. לא צריך רשת.</p>`,mobile.matches?'peek':null);
+  show(`${head('',ic('locate-fixed','wet')+' מאתר את המיקום…')}<p class="sub">בחוץ, עם שמיים פתוחים, זה מהיר יותר. לא צריך רשת.</p>`,mobile.matches?'peek':null);
   navigator.geolocation.getCurrentPosition(pos=>{b.classList.remove('busy');whereAmI([pos.coords.latitude,pos.coords.longitude],pos.coords.accuracy)},
-    e=>{b.classList.remove('busy');const why=e.code===1?'לא נתתם לאתר הרשאת מיקום. פתחו אותה בהגדרות הדפדפן או הטלפון, ונסו שוב.':e.code===3?'ה-GPS לא מצא מיקום בזמן. צאו לשטח פתוח ונסו שוב.':'הטלפון לא הצליח לקבוע מיקום. נסו שוב בעוד רגע.';show(`${head('','📍 המיקום לא התקבל')}<p class="note">${why}</p><div class="acts"><button class="btn pri" id="relocate">ניסיון נוסף</button></div>`,'half');$('relocate').onclick=locate},
+    e=>{b.classList.remove('busy');const why=e.code===1?'לא נתתם לאתר הרשאת מיקום. פתחו אותה בהגדרות הדפדפן או הטלפון, ונסו שוב.':e.code===3?'ה-GPS לא מצא מיקום בזמן. צאו לשטח פתוח ונסו שוב.':'הטלפון לא הצליח לקבוע מיקום. נסו שוב בעוד רגע.';show(`${head('',ic('locate-fixed','bad')+' המיקום לא התקבל')}<p class="note">${why}</p><div class="acts"><button class="btn pri" id="relocate">ניסיון נוסף</button></div>`,'half');$('relocate').onclick=locate},
     {enableHighAccuracy:true,timeout:30000,maximumAge:60000});
 }
 $('locate').onclick=()=>open('me');
@@ -480,10 +488,11 @@ if(APP&&'serviceWorker' in navigator){
     if(!INDEX) return;
     const h=await have(), all=INDEX.packs, n=all.filter(p=>h[p.id]==='ok').length, tot=all.reduce((s,p)=>s+p.bytes,0), miss=all.filter(p=>h[p.id]!=='ok');
     const ctl=!!navigator.serviceWorker.controller;
-    const state=`${ctl?'✓ האפליקציה שמורה במכשיר.':'האפליקציה נשמרת במכשיר…'} ${n===all.length?'✓ כל המפות שמורות.':`מפות: ${n} מתוך ${all.length} חבילות שמורות.`}`;
-    $('offstate').textContent=state; $('offcard').textContent=state;
-    $('packs').innerHTML=all.map(p=>`<label class="pack"><input type="checkbox" value="${p.id}" ${h[p.id]==='ok'?'':'checked'}><span dir="auto" style="text-align:start">${esc(label(p))}</span><small>${h[p.id]==='ok'?'<span class="ok">✓ שמור</span>':h[p.id]==='old'?'יש עדכון · '+mb(p.bytes):mb(p.bytes)}</small></label>`).join('');
-    $('dlall').textContent=miss.length?`הורדת כל המפות (${mb(miss.reduce((s,p)=>s+p.bytes,0))})`:'✓ כל המפות שמורות';
+    const OK=ic('circle-check','ok');
+    const state=`${ctl?OK+' האפליקציה שמורה במכשיר.':'האפליקציה נשמרת במכשיר…'} ${n===all.length?OK+' כל המפות שמורות.':`מפות: ${n} מתוך ${all.length} חבילות שמורות.`}`;
+    $('offstate').innerHTML=state; $('offcard').innerHTML=state;
+    $('packs').innerHTML=all.map(p=>`<label class="pack"><input type="checkbox" value="${p.id}" ${h[p.id]==='ok'?'':'checked'}><span dir="auto" style="text-align:start">${esc(label(p))}</span><small>${h[p.id]==='ok'?`<span class="ok">${ic('circle-check','ok')} שמור</span>`:h[p.id]==='old'?'יש עדכון · '+mb(p.bytes):mb(p.bytes)}</small></label>`).join('');
+    $('dlall').innerHTML=ic(miss.length?'download':'circle-check',miss.length?'':'ok')+(miss.length?`הורדת כל המפות (${mb(miss.reduce((s,p)=>s+p.bytes,0))})`:'כל המפות שמורות');
     $('dlall').disabled=!miss.length||busy; $('dlsel').disabled=busy; $('dldel').disabled=busy||!n;
     if(navigator.storage?.estimate){const e=await navigator.storage.estimate();const pst=navigator.storage.persisted?await navigator.storage.persisted():false;$('storage').textContent=`בשימוש: ${mb(e.usage||0)} מתוך ${mb(e.quota||0)} שהדפדפן נותן לאתר.${pst?' הדפדפן לא ימחק אותן כשחסר מקום.':''}`}
     let dis=null; try{dis=+localStorage.getItem('offdismiss')||0}catch{}
@@ -520,7 +529,7 @@ if(APP&&'serviceWorker' in navigator){
     }
     busy=false; pr.hidden=true; $('dlstop').hidden=true;
     const h=await have(), n=INDEX.packs.filter(p=>h[p.id]==='ok').length, N=INDEX.packs.length;
-    $('dlmsg').textContent=ctrl.signal.aborted?`ההורדה הופסקה. נשמרו ${n} מתוך ${N} חבילות.`:failed.length?`לא ירדו: ${failed.join(', ')}. נשמרו ${n} מתוך ${N}. נסו שוב כשיש רשת: מה שכבר ירד לא יורד שוב.`:n===N?'✓ כל המפות שמורות. המפה תעבוד גם בלי קליטה.':`✓ נשמרו ${n} מתוך ${N} חבילות. אזורים אחרים יופיעו בלי מפה כשאין רשת.`;
+    $('dlmsg').textContent=ctrl.signal.aborted?`ההורדה הופסקה. נשמרו ${n} מתוך ${N} חבילות.`:failed.length?`לא ירדו: ${failed.join(', ')}. נשמרו ${n} מתוך ${N}. נסו שוב כשיש רשת: מה שכבר ירד לא יורד שוב.`:n===N?'כל המפות שמורות. המפה תעבוד גם בלי קליטה.':`נשמרו ${n} מתוך ${N} חבילות. אזורים אחרים יופיעו בלי מפה כשאין רשת.`;
     topo.redraw(); refresh();
   }
   const openDlg=()=>{dlg.showModal();refresh()};

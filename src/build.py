@@ -51,11 +51,44 @@ ONE_HEAD = """<link rel="preconnect" href="https://fonts.googleapis.com"><link r
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">"""
 
 
+ICONS = ROOT / "src" / "icons"
+STATUS = {"🟢": ("circle-check", "ok"), "⚪": ("circle", "alt"), "🟠": ("circle-alert", "warn"), "🔴": ("triangle-alert", "bad"), "💎": ("gem", "gemc")}
+
+
+def ic(name, cls=""):
+    assert (ICONS / f"{name}.svg").exists(), name
+    return f'<svg class="ic{" " + cls if cls else ""}" aria-hidden="true"><use href="#i-{name}"/></svg>'
+
+
+def sprite():
+    """One hidden SVG with a symbol per Lucide icon; <use href="#i-NAME"/> draws it in currentColor."""
+    out = []
+    for f in sorted(ICONS.glob("*.svg")):
+        inner = re.search(r"<svg[^>]*>(.*)</svg>", f.read_text(), re.S).group(1)
+        inner = re.sub(r"\s+", " ", inner).strip()
+        out.append(f'<symbol id="i-{f.stem}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{inner}</symbol>')
+    return '<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">' + "".join(out) + "</svg>"
+
+
+def icons_in_html(h):
+    """{{name}} tokens and the status emoji in the page markup become icons; scripts and styles stay as they are."""
+    parts = re.split(r"(<script>.*?</script>|<style>.*?</style>)", h, flags=re.S)
+    for i in range(0, len(parts), 2):
+        p = re.sub(r"\{\{([a-z0-9-]+)\}\}", lambda m: ic(m.group(1)), parts[i])
+        for e, (n, c) in STATUS.items():
+            p = p.replace(e + " ", ic(n, c) + " ").replace(e, ic(n, c))
+        parts[i] = p
+    return "".join(parts)
+
+
 def page(app):
     h = (ROOT / "src" / "template.html").read_text()
     assert h.count("__DATA__") == 1 and h.count("<!--HEAD-->") == 1 and h.count("<!--LEAFLET-->") == 1
     h = h.replace("<!--HEAD-->", APP_HEAD if app else ONE_HEAD)
     h = h.replace("<!--LEAFLET-->", '<script src="vendor/leaflet.min.js"></script>' if app else '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>')
+    h = icons_in_html(h)
+    assert h.count('<body class="mapmode">') == 1
+    h = h.replace('<body class="mapmode">', '<body class="mapmode">\n' + sprite(), 1)
     h = h.replace("__APP__", "true" if app else "false")
     assert h.count("<!--APP-->") == 1
     h = h.replace("<!--APP-->", "<script>\n" + (ROOT / "src" / "app.js").read_text().replace("</", "<\\/") + "</script>")

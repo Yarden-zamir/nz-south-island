@@ -59,5 +59,6 @@ To publish, run `sh tools/kitshn-build.sh` so `site/tiles/` holds the packs, the
 - Heights: [OpenTopoData](https://www.opentopodata.org/datasets/nzdem/) NZ DEM 8 m. Driving routes: [OSRM](https://project-osrm.org/) on OpenStreetMap data, ODbL. Coastline: Natural Earth.
 - Weather: [Open-Meteo](https://open-meteo.com/), CC BY 4.0.
 - Leaflet (BSD-2-Clause), and the Assistant and Rubik fonts (SIL OFL), are in `site/vendor/`.
+- Icons: [Lucide](https://lucide.dev/) 0.469.0 (ISC), in `src/icons/`. `uv run tools/icons.py` fetches them, and the build puts them into the page as one SVG sprite.
 
 The code is under the MIT licence.
