@@ -523,7 +523,7 @@ function along(line,i){let d=0;for(let k=1;k<=i;k++)d+=hav(line[k-1],line[k]);re
 function whereAmI(p,acc){
   if(meLayer) map.removeLayer(meLayer);
   meLayer=L.layerGroup([L.circle(p,{radius:acc,color:'#1a73e8',weight:1,fillOpacity:.1,interactive:false}),L.marker(p,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]}),title:'אתם כאן',zIndexOffset:1000})]).addTo(map);
-  map.setView(p,Math.max(map.getZoom(),12));
+  map.setView(p,Math.min(Math.max(map.getZoom(),12),15));
   let best=null;
   for(const t of tracks) for(const l of t.lines) for(let i=0;i<l.length;i++){const d=hav(p,l[i]);if(!best||d<best.d)best={t,l,i,d}}
   let on='';
