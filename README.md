@@ -1,7 +1,5 @@
 # South Island on foot and on the run
 
-[![kitshn](https://kitshn.yarden-zamir.com/public/badges/Yarden-zamir/nz-south-island.svg)](https://nz-south-island.yarden-zamir.com)
-
 The plan for a trail running and tramping trip on the South Island of New Zealand, February to March 2027. The site is in Hebrew. You can install it as an app, and it then works with no signal.
 
 **[nz-south-island.yarden-zamir.com](https://nz-south-island.yarden-zamir.com)**
@@ -28,10 +26,10 @@ data/*.json + src/template.html
         │  uv run src/build.py
         ▼
 site/index.html, sw.js, manifest        build/nz-plan.html (one file, CDN libraries)
-        │  git push → kitshn (GitHub Actions)
         │  sh tools/kitshn-build.sh: the map packs from the GitHub release, checked against tools/maps.sha256
+        │  publish the site/ folder to its kitshn card
         ▼
-nz-south-island.yarden-zamir.com, a static site on place-edge
+nz-south-island.yarden-zamir.com, a public static site on place-edge
 ```
 
 - `data/` holds the tracks (DOC ArcGIS lines with NZ DEM 8 m heights), the campsites, the OSRM driving routes, the coastline and `content.json`: the regions, the notes for each track, the attractions, the gems and the plan. A track without an entry in `content.json` `meta` stays off the page.
@@ -47,6 +45,10 @@ uv run tools/tiles.py        # after a change to the tracks or the regions: new 
 ```
 
 After new map packs, upload `tiles-out/*.pack` to a new release, write its tag in `tools/maps.release`, then commit `tools/maps.sha256` and `site/tiles/index.json` with the rebuilt site.
+
+To publish, run `sh tools/kitshn-build.sh` so `site/tiles/` holds the packs, then replace the bytes of the site's kitshn card with the `site/` folder. `kitshn.recipe.ts` describes the same site for `kitshn deploy`. A GitHub Actions deploy needs a kitshn grant for this repository first.
+
+`uv run tools/check.py` tests the app in Chrome: the service worker, a pack download, an offline reload, the enlarged tiles past the packs, "where am I", the GPX and the forecast. Add `--url https://nz-south-island.yarden-zamir.com/` to test the live site.
 
 ## Sources and licences
 
